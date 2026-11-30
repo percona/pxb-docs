@@ -14,7 +14,7 @@ Make sure you have the following:
 
 * Percona XtraBackup 8.4.0-9 or later, installed from an RPM or DEB package.
 
-* A Keycloak server with a realm, an OIDC client, and a user for backups.
+* A running Keycloak server with a realm, an OIDC client, and a user for backups. To set up Keycloak, see [Prepare Keycloak](#prepare-keycloak).
 
 * `curl` and `jq` on the host where you run xtrabackup.
 
@@ -40,6 +40,33 @@ Replace the following example values with your own:
 | Backup directory | `/data/backups/full` |
 
 To find the `sub` claim, open the user in the Keycloak admin console and copy the user ID.
+
+## Prepare Keycloak
+
+If you do not have a Keycloak server yet, install one and create the objects that this guide uses.
+
+1. Install and start Keycloak. Choose the guide for your platform: Docker, Podman, Kubernetes, OpenShift, or OpenJDK on bare metal. See [Keycloak getting started guides :octicons-link-external-16:](https://www.keycloak.org/guides#getting-started).
+
+2. Create a realm, or use the `master` realm. See [Keycloak Server Administration Guide :octicons-link-external-16:](https://www.keycloak.org/docs/latest/server_admin/).
+
+3. Create an OpenID Connect client with the client ID `mysql-oidc`. In the client settings, turn off **Client authentication** to make a public client, and enable **Direct access grants**.
+
+4. Create the `backup-operator` user and set a password for the user.
+
+5. Copy the user ID from the user details page. You need this value as the `sub` claim when you create the MySQL account.
+
+Keycloak serves the endpoints that this guide uses under the realm URL:
+
+| Endpoint | URL |
+|----------|-----|
+| Token | `https://keycloak.example.com/realms/master/protocol/openid-connect/token` |
+| Signing keys (JWKS) | `https://keycloak.example.com/realms/master/protocol/openid-connect/certs` |
+
+For the full list of endpoints, see [Keycloak OIDC endpoints :octicons-link-external-16:](https://www.keycloak.org/securing-apps/oidc-layers).
+
+!!! note
+
+    The Percona Server for MySQL host must reach the Keycloak server over HTTPS to download the signing keys.
 
 ## Install the server plugin
 
@@ -144,7 +171,7 @@ awk -F. '{print NF}' /root/.oidc/id_token.jwt
 
 Keep the following in mind:
 
-* The Keycloak client must allow the password grant. In the Keycloak admin console, open the client and enable **Direct access grants**.
+* The Keycloak client must allow the password grant. In the Keycloak admin console, open the client and enable **Direct access grants**. See [Prepare Keycloak](#prepare-keycloak).
 
 * The plugin needs the ID token, not the access token.
 
@@ -214,4 +241,8 @@ To remove the server plugin, see [Uninstall the plugin in Percona Server for MyS
 
 * [Get started with OpenID Connect authentication in Percona Server for MySQL :octicons-link-external-16:](https://docs.percona.com/percona-server/{{vers}}/quickstart-openid-connect.html)
 
+* [Keycloak getting started guides :octicons-link-external-16:](https://www.keycloak.org/guides#getting-started)
+
 * [Keycloak Server Administration Guide :octicons-link-external-16:](https://www.keycloak.org/docs/latest/server_admin/)
+
+* [Keycloak OIDC endpoints :octicons-link-external-16:](https://www.keycloak.org/securing-apps/oidc-layers)
