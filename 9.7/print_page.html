@@ -12125,10 +12125,8 @@ the lock, maybe incoming replication events prevent
 the lock from succeeding. Try the <code>--safe-slave-backup</code> option to stop the replication replica thread momentarily. The <code>--safe-slave-backup</code> option may help the backup to succeed and avoid using this option.</p>
 <h3 id="xtrabackup-option-reference-no-server-version-check">no-server-version-check<a class="headerlink" href="#xtrabackup-option-reference-no-server-version-check" title="Permanent link">&para;</a></h3>
 <p>Usage: <code>--no-server-version-check</code></p>
-<p>The <code>--no-server-version-check</code> option disables the server version check.</p>
-<p>The default behavior runs a check that compares the source system version to the Percona XtraBackup version. If the source system version is higher than the XtraBackup version, the backup is aborted with a message.</p>
-<p>Adding the option overrides this check, and the backup proceeds, but there may be issues with the backup.</p>
-<p>See <a href="#server-backup-version-comparison">Server Version and Backup Version Comparison</a> for more information.</p>
+<p>The <code>--no-server-version-check</code> option has no effect in Percona XtraBackup 9.7. XtraBackup accepts the option. The backup result is the same with or without the option.</p>
+<p>For more information, see <a href="#server-backup-version-comparison">Server version and backup version comparison</a>.</p>
 <h3 id="xtrabackup-option-reference-no-version-check">no-version-check<a class="headerlink" href="#xtrabackup-option-reference-no-version-check" title="Permanent link">&para;</a></h3>
 <p>Usage: <code>--no-version-check</code></p>
 <p>Deprecated in Percona XtraBackup 9.7.2-2. A future release will remove the option.</p>
@@ -13758,13 +13756,8 @@ XtraBackup version that is equal to your source server major version. This means
 <p class="admonition-title">See also</p>
 <p><a href="#how-xtrabackup-works">How XtraBackup works</a></p>
 </div>
-<p>The <code>--no-server-version-check</code> option performs the following test.
-Before the backup/prepare starts, XtraBackup compares the source server version to
-the Percona XtraBackup version. If the source server version is greater
-than the XtraBackup major version, XtraBackup stops the backup and returns an
-error message. This comparison prevents a failed backup or a corrupted
-backup due to source server changes.</p>
-<p>The parameter checks for the following scenarios:</p>
+<h2 id="server-backup-version-comparison-the-no-server-version-check-option">The <code>--no-server-version-check</code> option<a class="headerlink" href="#server-backup-version-comparison-the-no-server-version-check-option" title="Permanent link">&para;</a></h2>
+<p>The <code>--no-server-version-check</code> option has no effect in Percona XtraBackup 9.7. XtraBackup accepts the option. The backup result is the same with or without the option.</p>
 <ul>
 <li>
 <p>The source server and the PXB major version are the same, the backup proceeds</p>

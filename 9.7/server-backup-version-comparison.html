@@ -3084,6 +3084,17 @@ XtraBackup version that is equal to your source server major version. This means
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-no-server-version-check-option" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The --no-server-version-check option
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#minimum-percona-xtrabackup-version-for-server-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5821,6 +5832,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#the-no-server-version-check-option" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The --no-server-version-check option
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#minimum-percona-xtrabackup-version-for-server-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5873,13 +5895,8 @@ XtraBackup version that is equal to your source server major version. This means
 <p class="admonition-title">See also</p>
 <p><a href="how-xtrabackup-works.html">How XtraBackup works</a></p>
 </div>
-<p>The <code>--no-server-version-check</code> option performs the following test.
-Before the backup/prepare starts, XtraBackup compares the source server version to
-the Percona XtraBackup version. If the source server version is greater
-than the XtraBackup major version, XtraBackup stops the backup and returns an
-error message. This comparison prevents a failed backup or a corrupted
-backup due to source server changes.</p>
-<p>The parameter checks for the following scenarios:</p>
+<h2 id="the-no-server-version-check-option">The <code>--no-server-version-check</code> option<a data-markdown-ignore class="headerlink" href="#the-no-server-version-check-option" title="Permanent link">&para;</a></h2>
+<p>The <code>--no-server-version-check</code> option has no effect in Percona XtraBackup 9.7. XtraBackup accepts the option. The backup result is the same with or without the option.</p>
 <ul>
 <li>
 <p>The source server and the PXB major version are the same, the backup proceeds</p>
@@ -5967,7 +5984,7 @@ example, overrides the parameter and the backup proceeds.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 26, 2026 13:45:46 UTC">November 26, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 11:56:32 UTC">November 30, 2026</span>
   </span>
 
     
