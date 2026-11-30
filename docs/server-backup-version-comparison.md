@@ -11,14 +11,9 @@ Some server features require a minimum Percona XtraBackup patch version. See [Mi
    
     [How XtraBackup works](how-xtrabackup-works.md)
 
-The `--no-server-version-check` option performs the following test.
-Before the backup/prepare starts, XtraBackup compares the source server version to
-the Percona XtraBackup version. If the source server version is greater
-than the XtraBackup major version, XtraBackup stops the backup and returns an
-error message. This comparison prevents a failed backup or a corrupted
-backup due to source server changes.
+## The `--no-server-version-check` option
 
-The parameter checks for the following scenarios:
+The `--no-server-version-check` option has no effect in Percona XtraBackup {{vers}}. XtraBackup accepts the option. The backup result is the same with or without the option.
 
 * The source server and the PXB major version are the same, the backup proceeds
 
