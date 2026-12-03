@@ -31,26 +31,26 @@ The unconfined domain supports the network-facing services, which are protected 
 ## Restore under SELinux
 
 On an SELinux system, the files in the data directory carry the `mysqld_db_t`
-type, and the server can only open files with that type. How the restored
-files are labeled depends on the restore method and the destination.
+type. The server opens only files with that type. The restore method and the
+destination determine the label of the restored files.
 
-* `--copy-back` into the default `/var/lib/mysql` creates new files that
-inherit the `mysqld_db_t` type from the directory. No extra step is needed.
+* `--copy-back` into the default `/var/lib/mysql` creates files that
+inherit the `mysqld_db_t` type from the directory. You need no extra step.
 
 * `--move-back` on the same filesystem as the data directory renames the
-files, so they keep the type of the backup location. The server then fails to
-start with a `Permission denied` error in its log, even though the file
-ownership is `mysql:mysql`. The denial is not written to the audit log. Reset
-the type after a `--move-back`:
+files. The files keep the type of the backup location. The server then fails to
+start with a `Permission denied` error in the server log. This failure occurs
+although the file ownership is `mysql:mysql`. The audit log does not record the
+denial. Reset the type after a `--move-back`:
 
     ```shell
     sudo restorecon -Rv /var/lib/mysql
     ```
 
-* Restoring into a data directory outside `/var/lib/mysql`, such as
-`/data/mysql`, leaves the files with the wrong type whichever method you use,
-because the default type rule only covers `/var/lib/mysql`. Define the type
-rule for the new path and apply it:
+* A restore into a data directory outside `/var/lib/mysql`, such as
+`/data/mysql`, leaves the files with the wrong type. This result occurs with
+every method. The default type rule covers only `/var/lib/mysql`. Define and
+apply the type rule for the path of the data directory:
 
     ```shell
     sudo semanage fcontext -a -t mysqld_db_t "/data/mysql(/.*)?"

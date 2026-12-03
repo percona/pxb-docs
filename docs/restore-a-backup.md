@@ -6,23 +6,23 @@
 
 The restore backup procedure is the same for full, incremental, and compressed backups.
 
-The restore has two kinds of steps. Stopping and starting the server are
-system operations, which an administrator runs with `sudo`. Copying the files
-back is done as the `mysql` operating system user, the user that owns the
-server's files, so that the restored files belong to `mysql` and the server
-can read them. See
-[Operating system user for running xtrabackup](backup-os-user.md) for how to
-switch to the `mysql` user.
+The restore has two kinds of steps. An administrator stops and starts the
+server with `sudo`. These steps are system operations. The `mysql` operating
+system user copies the files back. This user owns the server's files. The
+restored files then belong to `mysql`. The server can read these files. See
+[Operating system user for xtrabackup](backup-os-user.md) to switch to the
+`mysql` user.
 
 1. As an administrator, stop the server. The service is named `mysql` on
-Debian and Ubuntu, and `mysqld` on Red Hat Enterprise Linux and derivatives:
+Debian and Ubuntu. The service is named `mysqld` on Red Hat Enterprise Linux and
+derivatives:
 
     ```bash
     sudo systemctl stop mysql
     ```
 
-2. As the `mysql` user, empty the data directory and copy the backup to it
-with the `--copy-back` option:
+2. As the `mysql` user, empty the data directory. Copy the backup to the data
+directory with the `--copy-back` option:
 
     ```bash
     find /var/lib/mysql -mindepth 1 -delete
@@ -51,11 +51,11 @@ rsync -avrP /data/backup/ /var/lib/mysql/
 
 ### Restored files owned by another user
 
-When the restore runs as `mysql`, the restored files are owned by `mysql` and
-the server starts without any change of ownership. If a backup was instead
-taken or restored as `root`, its files are owned by `root`, and the server,
-which runs as `mysql`, cannot read them. As an administrator, change the
-ownership to `mysql` before starting the server:
+When the restore runs as `mysql`, the restored files belong to `mysql`. The
+server starts without a change of ownership. If you took or restored a backup
+as `root`, `root` owns the files. The server runs as `mysql` and cannot read
+these files. As an administrator, change the ownership to `mysql` before you
+start the server:
 
 ```bash
 sudo chown -R mysql:mysql /var/lib/mysql
@@ -63,12 +63,12 @@ sudo chown -R mysql:mysql /var/lib/mysql
 
 ### Restore under SELinux
 
-With `--copy-back`, the restored files are created inside the data directory
-and take its SELinux label, so no extra step is needed. With `--move-back` on
-the same filesystem as the data directory, the files keep the label of the
-backup location, and the server fails to start with a `Permission denied`
-error in its log even though the ownership is correct. Reset the label after a
-`--move-back`:
+With `--copy-back`, *xtrabackup* creates the restored files inside the data
+directory. The files take the SELinux label of the data directory. You need no
+extra step. With `--move-back` on the same filesystem as the data directory,
+the files keep the label of the backup location. The server then fails to
+start with a `Permission denied` error in the server log. This failure occurs
+although the ownership is correct. Reset the label after a `--move-back`:
 
 ```bash
 sudo restorecon -Rv /var/lib/mysql

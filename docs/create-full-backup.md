@@ -14,7 +14,8 @@ exist and is empty, *xtrabackup* will succeed.
 system error 17, `file exists`.
 
 To start the backup process, run *xtrabackup* as the `mysql` operating system
-user (see [Operating system user for running xtrabackup](backup-os-user.md)):
+user. See [Operating system user for xtrabackup](backup-os-user.md) for details.
+Use the following command:
 
 ```shell
 xtrabackup --backup --target-dir=/data/backups/
