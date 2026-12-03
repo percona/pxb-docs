@@ -28,6 +28,35 @@ The unconfined domain supports the network-facing services, which are protected 
 
 *Percona XtraBackup* works locally. The service is not network-facing and cannot be exploited externally. The service interacts only with the local user, who provides the parameters. *Percona XtraBackup* requires access to the `target-dir` location.
 
+## Restore under SELinux
+
+On an SELinux system, the files in the data directory carry the `mysqld_db_t`
+type. The server opens only files with that type. The restore method and the
+destination determine the label of the restored files.
+
+* `--copy-back` into the default `/var/lib/mysql` creates files that
+inherit the `mysqld_db_t` type from the directory. You need no extra step.
+
+* `--move-back` on the same filesystem as the data directory renames the
+files. The files keep the type of the backup location. The server then fails to
+start with a `Permission denied` error in the server log. This failure occurs
+although the file ownership is `mysql:mysql`. The audit log does not record the
+denial. Reset the type after a `--move-back`:
+
+    ```shell
+    sudo restorecon -Rv /var/lib/mysql
+    ```
+
+* A restore into a data directory outside `/var/lib/mysql`, such as
+`/data/mysql`, leaves the files with the wrong type. This result occurs with
+every method. The default type rule covers only `/var/lib/mysql`. Define and
+apply the type rule for the path of the data directory:
+
+    ```shell
+    sudo semanage fcontext -a -t mysqld_db_t "/data/mysql(/.*)?"
+    sudo restorecon -Rv /data/mysql
+    ```
+
 ## Confine XtraBackup
 
 You can modify your security configuration to confine *Percona XtraBackup*. The first question is where to store the backup files. The service requires read and write access to the selected location.
