@@ -8,7 +8,7 @@ operation.
 *xtrabackup* reads the source data files but does not modify them. Run
 *xtrabackup* as a user who can read the data files: the `mysql` user that owns
 them, or a user in the `mysql` group. See
-[Operating system user for running xtrabackup](backup-os-user.md).
+[Operating system user for xtrabackup](backup-os-user.md).
 
 ## Tune the OS buffers
 
