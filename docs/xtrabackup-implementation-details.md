@@ -5,12 +5,10 @@ operation.
 
 ## File permissions
 
-*xtrabackup* opens the source data files in read-write mode, although it does
-not modify the files. This means that you must run *xtrabackup* as a user who
-has permission to write the data files. The reason for opening the files in
-read-write mode is that *xtrabackup* uses the embedded *InnoDB* libraries to
-open and read the files, and *InnoDB* opens them in read-write mode because it
-normally assumes it is going to write to them.
+*xtrabackup* reads the source data files but does not modify them. Run
+*xtrabackup* as a user who can read the data files: the `mysql` user that owns
+them, or a user in the `mysql` group. See
+[Operating system user for running xtrabackup](backup-os-user.md).
 
 ## Tune the OS buffers
 
