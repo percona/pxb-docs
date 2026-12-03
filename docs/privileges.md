@@ -27,17 +27,18 @@ performed - and the database user has adequate privileges.
 
 ## Connect to the server
 
-Run *xtrabackup* as the operating system user that owns the server's files,
-which is `mysql` on a package installation (see
-[Operating system user for running xtrabackup](backup-os-user.md)):
+Run *xtrabackup* as the operating system user that owns the server's files.
+On a package installation, this user is `mysql`. See
+[Operating system user for xtrabackup](backup-os-user.md) for details.
+Use the following command:
 
 ```bash
 xtrabackup --user=DVADER --password=14MY0URF4TH3R --backup \
 --target-dir=/data/bkps/
 ```
 
-The database user used to connect to the server and its password are specified
-by the `--user` and `--password` option.
+The `--user` and `--password` options set the database user and the password
+for the connection.
 
 If you don’t use the `--user` option, *Percona XtraBackup* will assume
 the database user whose name is the system user executing it.
@@ -66,9 +67,9 @@ alteration, see `mysql --help` for details.
 
 Once connected to the server, in order to perform a backup you need
 `READ` and `EXECUTE` permissions at a filesystem level in the server’s datadir.
-Running *xtrabackup* as the `mysql` user, or as a user in the `mysql` group,
-provides this access. See
-[Operating system user for running xtrabackup](backup-os-user.md).
+Run *xtrabackup* as the `mysql` user or as a user in the `mysql` group to get
+this access. See
+[Operating system user for xtrabackup](backup-os-user.md).
 
 The database user needs the following privileges to back up tables or databases:
 
