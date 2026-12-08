@@ -1,5 +1,7 @@
 # Percona XtraBackup {{vers}} release notes index
 
+- [Percona XtraBackup 8.4.0-9 (2026-12-17)](8.4.0-9.md)
+
 - [Percona XtraBackup 8.4.0-8 (2026-11-23)](8.4.0-8.md)
 
 - [Percona XtraBackup 8.4.0-7 (2026-09-17)](8.4.0-7.md)
