@@ -1,114 +1,153 @@
 # How Percona XtraBackup works
 
 Percona XtraBackup is based on InnoDB’s crash-recovery functionality.
-It copies your InnoDB data files, which results in data that is internally
-inconsistent; but then it performs crash recovery on the files to make them a
+It copies your InnoDB data files. The copied data is internally inconsistent.
+Percona XtraBackup then performs crash recovery on the files to make them a
 consistent, usable database again.
 
 This works because InnoDB maintains a redo log, also called the transaction
-log. This contains a record of every change to InnoDB data. When InnoDB
-starts, it inspects the data files and the transaction log, and performs two
-steps. It applies committed transaction log entries to the data files, and it
-performs an undo operation on any transactions that modified data but did not
-commit.
+log. The redo log contains a record of every change to InnoDB data. When InnoDB
+starts, it inspects the data files and the transaction log. Then it performs two
+steps:
 
-The `--register-redo-log-consumer` parameter is disabled by default. When enabled, this parameter lets Percona XtraBackup register as a redo log consumer at the start of the backup. The server does not remove a redo log that Percona XtraBackup (the consumer) has not yet copied. The consumer reads the redo log and manually advances the log sequence number (LSN). The server blocks the writes during the process. Based on the redo log consumption, the server determines when it can purge the log.  
+1. Apply committed transaction log entries to the data files.
 
-Percona XtraBackup remembers the LSN when it starts, and then copies the data files. The operation takes time, and the files may change, then LSN reflects the state of the database at different points in time. Percona XtraBackup also runs a background process that watches the transaction log files, and copies any changes. Percona XtraBackup does this continually. The transaction logs are written in a round-robin fashion, and can be reused.
+2. Roll back any transaction that modified data but did not commit.
 
-Percona XtraBackup uses [Backup locks :octicons-link-external-16:](https://docs.percona.com/percona-server/8.4/backup-locks.html) where available as a lightweight alternative to `FLUSH TABLES WITH READ LOCK`. MySQL {{vers}} allows acquiring an instance level backup lock via the `LOCK INSTANCE FOR BACKUP` statement.
+## Backup phase
 
-Locking is only done for MyISAM and other non-InnoDB tables
-after Percona XtraBackup finishes backing up all InnoDB/XtraDB data and
-logs. Percona XtraBackup uses this automatically to copy non-InnoDB data to
-avoid blocking DML queries that modify InnoDB tables.
+### Copy the data files and the redo log
+
+Percona XtraBackup records the checkpoint log sequence number (LSN) when the backup starts. Then it copies the data files.
+The copy takes time, and the files can change during the copy. Each file therefore reflects the database at a different point in time.
+
+A background thread follows the redo log and copies every new entry. This thread runs for the entire backup.
+The server writes the redo log in a circular way and reuses the files.
+
+### Protect the redo log from reuse
+
+The `--register-redo-log-consumer` option is disabled by default. When you enable this option, Percona XtraBackup registers as a redo log consumer at the start of the backup.
+
+The server does not purge redo log entries that Percona XtraBackup has not copied. Percona XtraBackup reports the LSN it has copied, and the server uses this LSN to decide which entries it can purge.
+
+If the server cannot reuse redo log space, DML statements wait until Percona XtraBackup copies the entries.
+
+If the server removes redo log files before Percona XtraBackup copies them, the backup fails. To avoid this failure, enable `--register-redo-log-consumer` or configure redo log archiving with `--redo-log-arch-dir`.
+
+### Backup locks
+
+Percona XtraBackup uses [Backup locks :octicons-link-external-16:](https://docs.percona.com/percona-server/8.4/backup-locks.html) as a lightweight alternative to `FLUSH TABLES WITH READ LOCK` (FTWRL). The lock statement depends on the server:
+
+* Percona Server for MySQL: `LOCK TABLES FOR BACKUP`
+
+* MySQL: `LOCK INSTANCE FOR BACKUP`
+
+The `--no-backup-locks` option disables backup locks and uses FTWRL instead.
+
+Backup locks block DDL statements. Backup locks do not block DML statements that modify InnoDB tables.
 
 !!! important
-   
-    The `BACKUP_ADMIN` privilege is required to query the 
-    `performance_schema_log_status` for either `LOCK 
-    INSTANCE FOR BACKUP` or `LOCK TABLES FOR BACKUP`.
 
-xtrabackup tries to avoid backup locks and `FLUSH TABLES WITH READ LOCK`
-when the instance contains only InnoDB tables. In this case, xtrabackup
-obtains binary log coordinates from `performance_schema.log_status`. `FLUSH
-TABLES WITH READ LOCK` is still required in MySQL {{vers}} when xtrabackup is
-started with the `--slave-info`. The `log_status` table in Percona
-Server for MySQL {{vers}} is extended to include the relay log coordinates, so no locks are
-needed even with the `--slave-info` option.
+    The `BACKUP_ADMIN` privilege is required to query
+    `performance_schema.log_status`. See [Privileges](privileges.md) for the full list of required privileges.
 
 !!! admonition "See also"
 
     [MySQL Documentation: LOCK INSTANCE FOR BACKUP :octicons-link-external-16:](https://dev.mysql.com/doc/refman/{{vers}}/en/lock-instance-for-backup.html)
 
-When backup locks are supported by the server, xtrabackup first copies
-InnoDB data, runs the `LOCK TABLES FOR BACKUP` and then copies the MyISAM
-tables. Once this is done, the backup of the files will
-begin. It will backup .frm, .MRG, .MYD, .MYI, .CSM,
-.CSV, `.sdi` and `.par` files.
+The [`--lock-ddl`](xtrabackup-option-reference.md#lock-ddl) option controls when Percona XtraBackup takes the backup lock:
 
-After that xtrabackup will use `LOCK BINLOG FOR BACKUP` to block all
-operations that might change either binary log position or
-`Exec_Source_Log_Pos` or `Exec_Gtid_Set` (i.e. source binary log coordinates
-corresponding to the current SQL thread state on a replication replica) as
-reported by `SHOW BINARY LOG STATUS` or `SHOW REPLICA STATUS`. xtrabackup will then finish copying
-the REDO log files and fetch the binary log coordinates. After this is completed
-xtrabackup will unlock the binary log and tables.
+| Value | Behavior |
+|-------|----------|
+| `ON` (default) | Takes the lock at the beginning of the backup |
+| `REDUCED` | Takes the lock after copying the `.ibd` files and before copying the non-InnoDB files |
+| `OFF` | Does not take the lock |
 
-Finally, the binary log position will be printed to `STDERR` and xtrabackup
-will exit returning 0 if all went OK.
+### Copy the non-InnoDB files
 
-Note that the `STDERR` of xtrabackup is not written in any file. You will
-have to redirect it to a file, for example, `xtrabackup OPTIONS 2> backupout.log`.
+Percona XtraBackup copies the non-InnoDB files while the backup lock is active.
+The copied file types are `.MRG`, `.MYD`, `.MYI`, `.MAD`, `.MAI`, `.ARM`, `.ARZ`, `.CSM`, `.CSV`, `.opt`, and `.sdi`.
 
-It will also create the following files in the
-directory of the backup.
+### Get the binary log coordinates
+
+Percona XtraBackup avoids locks beyond the backup lock when the instance has only InnoDB tables. In this case, Percona XtraBackup reads the binary log coordinates from `performance_schema.log_status`.
+
+The `--slave-info` option has an additional requirement:
+
+* For Percona Server for MySQL, the `log_status` table includes the relay log coordinates. No extra lock is needed.
+
+* For MySQL, Percona XtraBackup uses `FLUSH TABLES WITH READ LOCK` when `--slave-info` is set and replication does not use `SOURCE_AUTO_POSITION`.
+
+After the files are copied, Percona XtraBackup completes these steps:
+
+1. Run `FLUSH NO_WRITE_TO_BINLOG BINARY LOGS`.
+
+2. Query `performance_schema.log_status` to get the LSN and the binary log coordinates.
+
+3. Finish copying the redo log up to the LSN from the previous step.
+
+4. Write the coordinates to `xtrabackup_binlog_info`. With `--slave-info`, also write `xtrabackup_slave_info`.
+
+5. Release the locks.
+
+Finally, Percona XtraBackup prints the binary log position to `STDERR` and exits with code 0 if all steps succeed.
+
+Percona XtraBackup does not write `STDERR` to a file. Redirect the output to a file, for example, `xtrabackup OPTIONS 2> backupout.log`.
+
+Percona XtraBackup also creates metadata files in the backup directory. See [Index of files created by Percona XtraBackup](xtrabackup-files.md).
 
 ## Prepare phase
 
 This phase involves two primary operations: applying the redo log and the undo log.
 
-### Redo Log Application (Physical Operation)
+### Redo log application (physical operation)
 
-XtraBackup directly applies changes recorded in the redo log to specific page offsets within the tablespace (IBD file). This is a physical operation, meaning it works at the page level, without regard for rows or transactions.
+Percona XtraBackup directly applies changes recorded in the redo log to specific page offsets within the tablespace (`.ibd` file). This is a physical operation. The operation works at the page level, without regard for rows or transactions.
 
-It's important to understand that the redo log might contain uncommitted transactions, as the server can flush or write these to the log. Therefore, the redo log application doesn't inherently guarantee transactional consistency.
+The redo log can contain uncommitted transactions, because the server can flush or write these transactions to the log. Therefore, the redo log application does not guarantee transactional consistency.
 
-### Undo Log Application (Logical Operation)
+### Undo log application (logical operation)
 
-Following the redo log application, XtraBackup uses the undo log to logically roll back changes from any uncommitted transactions present in the redo log.
-Undo log records are of two types: `INSERT` and `UPDATE`. Each record contains a `table_id`, which XtraBackup uses to locate the table definition.
+After the redo log application, Percona XtraBackup uses the undo log to logically roll back changes from any uncommitted transactions present in the redo log.
+Undo log records are of two types: `INSERT` and `UPDATE`. Each record contains a `table_id`, which Percona XtraBackup uses to locate the table definition.
 
-To perform the rollback, XtraBackup initializes the InnoDB engine and data dictionary, then uses Serialized Dictionary Information (SDI) from the tablespace (a JSON representation of the table) to parse index pages and apply undo operations.
+To perform the rollback, Percona XtraBackup initializes the InnoDB engine and data dictionary. Then it uses Serialized Dictionary Information (SDI) from the tablespace to parse index pages and apply undo operations. SDI is a JSON representation of the table.
 
-Tables are loaded as evictable, and XtraBackup scans data dictionary indexes to relate `table_id` to tablespace, which is used during rollback. User tables are loaded only when needed for rollback. This design significantly reduces memory and I/O usage, speeds up the `--prepare` phase, and improves Percona XtraDB Cluster SST performance.
+Percona XtraBackup loads tables as evictable and scans data dictionary indexes to relate `table_id` to tablespace. User tables are loaded only when needed for rollback. This design reduces memory and I/O usage and speeds up the `--prepare` phase.
 
-### Achieving Consistency: Redo, Undo, and MyISAM
+### Consistency between InnoDB and MyISAM
 
-The `--prepare` phase ensures that InnoDB tables are rolled forward to the point where the backup completed, not rolled back to where it began. This point aligns with the time a `FLUSH TABLES WITH READ LOCK` was taken, which is crucial for maintaining consistency with MyISAM tables.
+The `--prepare` phase rolls InnoDB tables forward to the point where the backup completed. The phase does not roll them back to where the backup began.
 
-Therefore, after the `--prepare` phase, both InnoDB and MyISAM tables are eventually consistent with each other.
+This point matches the moment of the `log_status` query under the backup lock. When the backup uses FTWRL, the point matches the moment FTWRL was taken. As a result, the MyISAM data and the prepared InnoDB data are consistent with each other.
 
 ## Restore a backup
 
-To restore a backup with xtrabackup you can use the `--copy-back` or
-`--move-back` options.
+To restore a backup, use the `--copy-back` or `--move-back` option.
 
-xtrabackup will read from the `my.cnf` the variables datadir,
-innodb_data_home_dir, innodb_data_file_path,
-innodb_log_group_home_dir and check that the directories exist.
+Percona XtraBackup reads these variables from `my.cnf` and checks that the directories exist:
 
-It will copy the MyISAM tables, indexes, etc. (.MRG, .MYD,
-.MYI, .CSM, .CSV, `.sdi`,
-and `par` files) first, InnoDB tables and indexes next and the log files at
-last. It will preserve file’s attributes when copying them, you may have to
-change the files’ ownership to `mysql` before starting the database server, as
-they will be owned by the user who created the backup.
+* `datadir`
 
-Alternatively, the `--move-back` option may be used to
-restore a backup. This option is similar to `--copy-back`
-with the only difference that instead of copying files it moves them to their
-target locations. As this option removes backup files, it must be used with
-caution. It is useful in cases when there is not enough free disk space to hold
-both data files and their backup copies.
+* `innodb_data_home_dir`
 
+* `innodb_data_file_path`
+
+* `innodb_log_group_home_dir`
+
+* `innodb_undo_directory`
+
+The `--copy-back` option copies the backup files to their target locations.
+The general file copy skips the following files:
+
+* Backup metadata files, for example `backup-my.cnf` and the `xtrabackup_*` files
+
+* Compressed or encrypted files with the extensions `.qp`, `.lz4`, `.zst`, `.xbcrypt`, and `.pmap`
+
+* Temporary files with the extension `.tmp`
+
+Percona XtraBackup restores the redo log, undo tablespaces, and InnoDB system tablespace data files separately, to the directories set in the variables.
+
+Percona XtraBackup preserves file attributes when it copies files. The files are owned by the user who created the backup. Change the file ownership to `mysql` before you start the database server.
+
+The `--move-back` option is similar to `--copy-back`. The difference is that `--move-back` moves the files instead of copying them. This option removes the backup files, so use it with caution. Use `--move-back` when the disk does not have enough free space for both the data files and the backup copies.
