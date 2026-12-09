@@ -114,8 +114,6 @@ The backup represents the database at this moment. Percona XtraBackup writes the
 
 * `xtrabackup_slave_info` contains the source coordinates of a replica. Percona XtraBackup creates this file with the `--slave-info` option.
 
-* `xtrabackup_galera_info` contains the Galera state. Percona XtraBackup creates this file with the `--galera-info` option.
-
 The `--slave-info` option can need an extra lock:
 
 * On Percona Server for MySQL, `log_status` includes the relay log coordinates. No extra lock is needed.
@@ -159,6 +157,8 @@ To roll back transactions, InnoDB needs the table definitions. Percona XtraBacku
 The `--use-memory` option sets the memory for the prepare step. The default is 100 MB. A larger value reduces the number of page reads. See [Smart memory estimation](smart-memory-estimation.md) for the `--use-free-memory-pct` option.
 
 When the prepare step finishes, `xtrabackup_checkpoints` shows `backup_type = full-prepared`. You can restore this backup.
+
+The prepare step also creates `xtrabackup_galera_info` when the recovered InnoDB state has a Galera position. The file contains the position as `uuid:seqno`. The prepare step does not replace an existing file, except when it prepares an incremental backup.
 
 The `--apply-redo-only` option stops after the redo log step and skips the rollback. Use this option only when you apply incremental backups. The `--apply-log-only` option is a deprecated name for the same option.
 
