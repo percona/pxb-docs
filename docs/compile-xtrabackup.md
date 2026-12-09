@@ -31,12 +31,6 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
 
     On RHEL 9, `cmake` does not accept the system GCC. It looks for the compiler in `/opt/rh/gcc-toolset-12` and stops with an error if the gcc-toolset-12 packages are missing. You do not need to enable the toolset with `scl`: `cmake` finds it.
 
-    To install the man pages, install the `python3-sphinx` package first:
-
-    ```shell
-    sudo dnf install -y python3-sphinx
-    ```
-
 === "Ubuntu 24.04 or later, Debian 13"
 
     ```shell
@@ -44,8 +38,7 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
     sudo apt install -y git bison pkg-config cmake devscripts debconf debhelper automake \
       ca-certificates libproc2-dev libcurl4-openssl-dev libaio-dev libncurses-dev \
       libssl-dev libtool zlib1g-dev libgcrypt20-dev libev-dev lsb-release build-essential \
-      rsync libdbd-mysql-perl libnuma1 socat librtmp-dev vim-common lz4 liblz4-dev zstd \
-      python3-docutils
+      rsync libdbd-mysql-perl libnuma1 socat librtmp-dev vim-common lz4 liblz4-dev zstd
     ```
 
     !!! note "Ubuntu 26.04"
@@ -55,12 +48,6 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
         cmake -DBUILD_CONFIG=xtrabackup_release -DWITH_MAN_PAGES=OFF -DWITH_ZLIB=system ..
         ```
 
-    To install the man pages, install the `python3-sphinx` package first:
-
-    ```shell
-    sudo apt install -y python3-sphinx
-    ```
-
 === "Ubuntu 22.04"
 
     ```shell
@@ -68,14 +55,7 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
     sudo apt install -y git bison pkg-config cmake devscripts debconf debhelper automake \
       ca-certificates libprocps-dev libcurl4-openssl-dev libaio-dev libncurses-dev \
       libssl-dev libtool zlib1g-dev libgcrypt20-dev libev-dev lsb-release build-essential \
-      rsync libdbd-mysql-perl libnuma1 socat librtmp-dev vim-common lz4 liblz4-dev zstd \
-      python3-docutils
-    ```
-
-    To install the man pages, install the `python3-sphinx` package first:
-
-    ```shell
-    sudo apt install -y python3-sphinx
+      rsync libdbd-mysql-perl libnuma1 socat librtmp-dev vim-common lz4 liblz4-dev zstd
     ```
 
 ## 2. Get the source code
