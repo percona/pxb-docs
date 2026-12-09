@@ -85,13 +85,6 @@ directory:
 
 2. Run `cmake`:
 
-    !!! note
-
-        You can build *Percona XtraBackup* with man pages but this requires
-        `python3-sphinx` package which isn’t available from that main repositories
-        for every distribution. If you installed the `python3-sphinx` package you
-        need to remove the `-DWITH_MAN_PAGES=OFF` from the following command.
-
     ```shell
     cmake -DBUILD_CONFIG=xtrabackup_release -DWITH_MAN_PAGES=OFF ..
     ```
