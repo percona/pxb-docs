@@ -40,8 +40,9 @@ inherit the `mysqld_db_t` type from the directory. You need no extra step.
 * `--move-back` on the same filesystem as the data directory renames the
 files. The files keep the type of the backup location. The server then fails to
 start with a `Permission denied` error in the server log. This failure occurs
-although the file ownership is `mysql:mysql`. The audit log does not record the
-denial. Reset the type after a `--move-back`:
+although the file ownership is `mysql:mysql`. The audit log can omit the
+denial, because some SELinux policies hide this denial. Reset the type after
+a `--move-back`:
 
     ```shell
     sudo restorecon -Rv /var/lib/mysql

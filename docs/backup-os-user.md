@@ -28,7 +28,7 @@ create `/data/backups`. The `mysql` user must be able to write to
 `/data/backups`.
 
 The user that runs *xtrabackup* owns the backup files. Here, this user is
-`mysql`. Create `/data/backups` once for `mysql`:
+`mysql`. Create `/data/backups` with `mysql` as the owner:
 
 ```shell
 sudo install -d -o mysql -g mysql -m 0750 /data/backups
@@ -49,8 +49,8 @@ is responsible for this choice.
 
 ## Switch to the mysql user
 
-The `mysql` user has no password and no login shell. Open a shell as `mysql`
-once. Run the *xtrabackup* commands of this documentation in that shell:
+The `mysql` user has no password and no login shell. Open one shell as `mysql`.
+Run the *xtrabackup* commands of this documentation in that shell:
 
 ```shell
 sudo -u mysql bash
@@ -64,8 +64,8 @@ xtrabackup --prepare --target-dir=/data/backups/full
 exit
 ```
 
-To run a single command as `mysql` without a shell, put `sudo -u mysql` in
-front of the command:
+To run a single command as `mysql` without a shell, add `sudo -u mysql` before
+the command:
 
 ```shell
 sudo -u mysql xtrabackup --backup --target-dir=/data/backups/full
@@ -83,21 +83,29 @@ If you do not give the `--user` option, *xtrabackup* connects as the database
 user with the name of the operating system user. Here, this name is `mysql`.
 
 Name the database user with `--user` and `--password`. See
-[Connection and privileges needed](privileges.md). Alternatively, create a
+[Connection and privileges needed](privileges.md). You can also create a
 database user named `mysql`. This database user authenticates through the
-local socket and has the privileges for a backup. When the `mysql` operating
-system user runs *xtrabackup*, the connection needs no password.
+local socket and has the privileges for a full backup. When the `mysql`
+operating system user runs *xtrabackup*, the connection needs no password.
+
+The connection uses the local socket. Set the `--socket` option if the server
+socket is not in the default location.
 
 Socket authentication needs the `auth_socket` plugin. Check whether the plugin
-is active. Install the plugin if the query returns no row:
+is active:
 
 ```sql
 SELECT PLUGIN_STATUS FROM INFORMATION_SCHEMA.PLUGINS WHERE PLUGIN_NAME = 'auth_socket';
+```
+
+If the query returns no row, install the plugin:
+
+```sql
 INSTALL PLUGIN auth_socket SONAME 'auth_socket.so';
 ```
 
-Run the following statements to create the database user with the backup
-privileges:
+Run the following statements to create the database user with the
+privileges for a full backup:
 
 ```sql
 CREATE USER 'mysql'@'localhost' IDENTIFIED WITH auth_socket;
@@ -128,10 +136,10 @@ ExecStart=/usr/bin/xtrabackup --backup --target-dir=/data/backups/full
 ## Run xtrabackup as a dedicated user
 
 If you prefer not to use the `mysql` user, create a dedicated system user.
-Give this user read access to the server's files with `mysql` as the primary
-group. The example creates the user `xtrabackup`. The dedicated user owns
-`/data/backups`. The `mysql` group can read `/data/backups`, so the `mysql`
-user can read a backup during a restore:
+Assign `mysql` as the primary group of this user. This group gives read access
+to the server's files. The example creates the user `xtrabackup`. The
+dedicated user owns `/data/backups`. The `mysql` group can read
+`/data/backups`. The `mysql` user can then read a backup during a restore:
 
 ```shell
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin --gid mysql xtrabackup
@@ -178,8 +186,8 @@ starts. Run *xtrabackup* as `mysql` to avoid these steps.
     A backup taken as `root` has files that `root` owns. The `mysql` user
     cannot read these files. A restore of this backup requires `root`. Run the
     restore as `root`, and then change the ownership of the data directory.
-    Alternatively, change the ownership of the backup to `mysql` once, and then
-    restore the backup as `mysql`:
+    You can also change the ownership of the backup to `mysql`. Then restore
+    the backup as `mysql`:
 
     ```shell
     sudo chown -R mysql:mysql /data/backups/full
