@@ -19,7 +19,15 @@ There are multiple ways of specifying which part of data is backed up:
 
 * Use the `--databases-file` option to list the databases
 
-The `--tables` and `--databases` options are mutually exclusive. When a command contains both options, XtraBackup ignores `--databases`. When a command contains both options, XtraBackup uses only `--tables`. Use only `--tables` or only `--databases` for each backup operation.
+The `--tables` and `--databases` options are not mutually exclusive. XtraBackup applies both filters. XtraBackup checks the database filter first.
+
+* A database that is not in the `--databases` list is skipped. XtraBackup skips this database even if a table in the database matches `--tables`.
+
+* A database listed as `databasename` is backed up in full. In this case, `--tables` does not limit the tables in the database.
+
+* A database listed with tables, such as `databasename.tablename`, is limited to the tables that match `--tables` or the listed tables.
+
+To limit the backup to specific tables, use only `--tables`, or list each table in `--databases` as `databasename.tablename`.
 
 The following examples assume a database named `test` that contains tables named `t1` and `t2`. Run all the commands as root or use the sudo command.
 
@@ -37,12 +45,19 @@ xtrabackup --backup --datadir=/var/lib/mysql --target-dir=/data/backups/ \
 --tables="^test[.]t1"
 ```
 
-The following command uses both options. In the following command, XtraBackup ignores `--databases`. In the following command, XtraBackup backs up only tables that match `--tables`:
+The following command uses both options with a database name. XtraBackup backs up all tables in `mysql`, `sys`, `performance_schema`, and `test`. The `--tables` option does not limit the tables.
 
 ```shell
 xtrabackup --backup --datadir=/var/lib/mysql --target-dir=/data/backups/ \
 --databases='mysql sys performance_schema test' \
 --tables="^test[.]t1"
+```
+
+The following command uses both options with a table name. XtraBackup backs up the `mysql`, `sys`, and `performance_schema` databases in full. XtraBackup backs up only the `test.t1` table from `test`.
+
+```shell
+xtrabackup --backup --datadir=/var/lib/mysql --target-dir=/data/backups/ \
+--databases='mysql sys performance_schema test.t1'
 ```
 
 === "`–-tables` option"
