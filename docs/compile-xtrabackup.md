@@ -4,7 +4,7 @@ The following instructions compile Percona XtraBackup {{vers}} from source and i
 
 !!! note "Disk space and build time"
 
-    The source tree with its submodules takes about 5.7 GB, and the build directory takes from about 2 GB to 8 GB, depending on the platform. Plan for at least 15 GB of free disk space. On a machine with 2 vCPUs, the build takes about 70 minutes. These figures were measured with Percona XtraBackup 8.4.
+    The source tree with its submodules takes about 5.7 GB, and the build directory takes from about 2 GB to 8 GB, depending on the platform. Plan for at least 15 GB of free disk space. On a machine with 2 vCPUs, the build takes about 70 minutes.
 
 ## 1. Install the prerequisites
 
@@ -42,7 +42,7 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
 
     ```shell
     sudo apt update
-    sudo apt install git bison pkg-config cmake devscripts debconf debhelper automake \
+    sudo apt install -y git bison pkg-config cmake devscripts debconf debhelper automake \
       ca-certificates libproc2-dev libcurl4-openssl-dev libaio-dev libncurses-dev \
       libssl-dev libtool zlib1g-dev libgcrypt20-dev libev-dev lsb-release build-essential \
       rsync libdbd-mysql-perl libnuma1 socat librtmp-dev vim-common lz4 liblz4-dev zstd \
@@ -52,14 +52,14 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
     To install the man pages, install the `python3-sphinx` package first:
 
     ```shell
-    sudo apt install python3-sphinx
+    sudo apt install -y python3-sphinx
     ```
 
 === "Ubuntu 22.04"
 
     ```shell
     sudo apt update
-    sudo apt install git bison pkg-config cmake devscripts debconf debhelper automake \
+    sudo apt install -y git bison pkg-config cmake devscripts debconf debhelper automake \
       ca-certificates libprocps-dev libcurl4-openssl-dev libaio-dev libncurses-dev \
       libssl-dev libtool zlib1g-dev libgcrypt20-dev libev-dev lsb-release build-essential \
       rsync libdbd-mysql-perl libnuma1 socat librtmp-dev vim-common lz4 liblz4-dev zstd \
@@ -69,7 +69,7 @@ Install `git`, a supported compiler, `cmake`, and the libraries that Percona Xtr
     To install the man pages, install the `python3-sphinx` package first:
 
     ```shell
-    sudo apt install python3-sphinx
+    sudo apt install -y python3-sphinx
     ```
 
 ## 2. Get the source code
@@ -79,26 +79,21 @@ Clone the repository, check out the release tag, and fetch the submodules:
 ```shell
 git clone https://github.com/percona/percona-xtrabackup.git
 cd percona-xtrabackup
-git checkout percona-xtrabackup-{{release}}
+LATEST_TAG=$(git tag -l 'percona-xtrabackup-{{vers}}.*' --sort=-v:refname | grep -v -- -rc | head -1)
+git checkout $LATEST_TAG
 git submodule update --init --recursive
 ```
 
-The `percona-xtrabackup-{{release}}` tag is the Percona XtraBackup {{release}} release. The `{{vers}}` branch contains unreleased development changes, so check it out only if you need them.
+`$LATEST_TAG` is the newest Percona XtraBackup {{vers}} release. The `{{vers}}` branch contains unreleased development changes, so check it out only if you need them.
 
 ## 3. Generate the build pipeline
 
-At this step, you have `cmake` run the commands in the `CMakeList.txt`
+At this step, you have `cmake` run the commands in the `CMakeLists.txt`
 file to generate the build pipeline, i.e., a native build environment that will
 be used to compile the source code).
 {.power-number}
 
-1. Change to the directory where you cloned the Percona XtraBackup repository
- 
-    ```shell
-    cd percona-xtrabackup
-    ```
-
-2. Create a directory to store the compiled files and then change to that
+1. Create a directory to store the compiled files and then change to that
 directory:
 
     ```shell
@@ -106,18 +101,18 @@ directory:
     cd build
     ```
 
-3. Run `cmake`:
+2. Run `cmake`:
 
-!!! note
- 
-    You can build *Percona XtraBackup* with man pages but this requires
-    `python-sphinx` package which isn’t available from that main repositories
-    for every distribution. If you installed the `python-sphinx` package you
-    need to remove the `-DWITH_MAN_PAGES=OFF` from the following command.
+    !!! note
 
-```shell
-cmake -DBUILD_CONFIG=xtrabackup_release -DWITH_MAN_PAGES=OFF ..
-```
+        You can build *Percona XtraBackup* with man pages but this requires
+        `python3-sphinx` package which isn’t available from that main repositories
+        for every distribution. If you installed the `python3-sphinx` package you
+        need to remove the `-DWITH_MAN_PAGES=OFF` from the following command.
+
+    ```shell
+    cmake -DBUILD_CONFIG=xtrabackup_release -DWITH_MAN_PAGES=OFF ..
+    ```
 
 <!--
 If you use [Pro builds](./pxb-pro.md), run the following command
@@ -200,7 +195,7 @@ After *Percona XtraBackup* is installed on your system, you may run it by using
 the full path to the `xtrabackup` command:
 
 ```shell
-/usr/local/xtrabackup/bin/xtrabackup
+/usr/local/xtrabackup/bin/xtrabackup --version
 ```
 
 To run `xtrabackup` without the full path, add the `bin` directory to your `PATH` environment variable:
