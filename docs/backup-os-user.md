@@ -177,36 +177,30 @@ sudo -u mysql xtrabackup --copy-back --target-dir=/data/backups/full
 ## Do not run as root
 
 If you run *xtrabackup* as `root`, `root` owns the backup files. The `mysql`
-user cannot read these files. The restore then must run as `root`. You must
-change the ownership of the restored files back to `mysql` before the server
-starts. Run *xtrabackup* as `mysql` to avoid these steps.
+user cannot read these files. The restore then must run as `root`. Run
+*xtrabackup* as `mysql` to avoid ownership changes.
 
 !!! warning "Existing backups owned by root"
 
-    A backup taken as `root` has files that `root` owns. The `mysql` user
-    cannot read these files. A restore of this backup requires `root`. Run the
-    restore as `root`, and then change the ownership of the data directory.
-    You can also change the ownership of the backup to `mysql`. Then restore
-    the backup as `mysql`:
+    To restore a backup that `root` owns, choose one of the following options:
 
-    ```shell
-    sudo chown -R mysql:mysql /data/backups/full
-    sudo -u mysql xtrabackup --copy-back --target-dir=/data/backups/full
-    ```
+    * Run the restore as `root`. Then change the ownership of the data
+    directory to `mysql` before the server starts.
 
-    Take backups as `mysql`. These backups need no ownership change.
+    * Change the ownership of the backup to `mysql`. Then restore the backup
+    as `mysql`:
+
+        ```shell
+        sudo chown -R mysql:mysql /data/backups/full
+        sudo -u mysql xtrabackup --copy-back --target-dir=/data/backups/full
+        ```
 
 ## When the server runs as the root user
 
 The server refuses to run as the `root` operating system user unless you start
-the server with `--user=root`. The default is not `--user=root`. In the rare
-case where you deliberately run the server as `root`, `root` owns the data
-directory. The `mysql` user cannot read the data directory. Then *xtrabackup*
-must also run as `root`.
-
-This is the only case where *xtrabackup* runs as `root`. `root` then owns the
-backup files. The restore also runs as `root`. The operator is responsible for
-the security of that setup.
+the server with `--user=root`. If you start the server this way, run
+*xtrabackup* and the restore as `root`. The operator is responsible for the
+security of this setup.
 
 !!! admonition "See also"
 
