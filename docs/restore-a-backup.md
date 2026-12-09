@@ -14,15 +14,15 @@ restored files then belong to `mysql`. The server can read these files. See
 `mysql` user.
 
 1. As an administrator, stop the server. The service is named `mysql` on
-Debian and Ubuntu. The service is named `mysqld` on Red Hat Enterprise Linux and
-derivatives:
+    Debian and Ubuntu. The service is named `mysqld` on Red Hat Enterprise Linux
+    and derivatives:
 
     ```bash
     sudo systemctl stop mysql
     ```
 
 2. As the `mysql` user, empty the data directory. Copy the backup to the data
-directory with the `--copy-back` option:
+    directory with the `--copy-back` option:
 
     ```bash
     find /var/lib/mysql -mindepth 1 -delete
