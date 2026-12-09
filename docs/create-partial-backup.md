@@ -53,6 +53,10 @@ xtrabackup --backup --datadir=/var/lib/mysql --target-dir=/data/backups/ \
 --tables="^test[.]t1"
 ```
 
+!!! warning
+
+    This command does not back up only `test.t1`. The `--databases` list names `test` without a table. XtraBackup therefore copies every table in `test`, and the `--tables` regular expression does not limit the result. To back up only `test.t1`, list the table as `test.t1` in `--databases`, as in the next example.
+
 The following command uses both options with a table name. XtraBackup backs up the `mysql`, `sys`, and `performance_schema` databases in full. XtraBackup backs up only the `test.t1` table from `test`.
 
 ```shell
