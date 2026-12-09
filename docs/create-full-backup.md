@@ -87,18 +87,18 @@ The result should look like this:
 
     ```{.text .no-copy}
     total 182M
-    drwx------ 7 mysql mysql 4.0K Sep  6 10:19 .
+    drwx------  7 mysql mysql 4.0K Sep  6 10:19 .
     drwxrwxrwt 11 mysql mysql 4.0K Sep  6 11:05 ..
-    -rw-r----- 1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
-    -rw-r----- 1 mysql mysql  76M Sep  6 10:19 ibdata1
-    drwx------ 2 mysql mysql 4.0K Sep  6 10:19 mysql
-    drwx------ 2 mysql mysql 4.0K Sep  6 10:19 performance_schema
-    drwx------ 2 mysql mysql 4.0K Sep  6 10:19 sbtest
-    drwx------ 2 mysql mysql 4.0K Sep  6 10:19 test
-    drwx------ 2 mysql mysql 4.0K Sep  6 10:19 world2
-    -rw-r----- 1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
-    -rw-r----- 1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
-    -rw-r----- 1 mysql mysql 106M Sep  6 10:19 xtrabackup_logfile
+    -rw-r-----  1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
+    -rw-r-----  1 mysql mysql  76M Sep  6 10:19 ibdata1
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 mysql
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 performance_schema
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 sbtest
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 test
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 world2
+    -rw-r-----  1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
+    -rw-r-----  1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
+    -rw-r-----  1 mysql mysql  106M Sep  6 10:19 xtrabackup_logfile
     ```
 
 The backup can take a long time, depending on how large the database is. It is safe to cancel at any time, because xtrabackup does not modify the database.
