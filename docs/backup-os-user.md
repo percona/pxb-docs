@@ -82,56 +82,19 @@ runuser -u mysql -- xtrabackup --backup --target-dir=/data/backups/full
 If you do not give the `--user` option, *xtrabackup* connects as the database
 user with the name of the operating system user. Here, this name is `mysql`.
 
-Name the database user with `--user` and `--password`. See
-[Connection and privileges needed](privileges.md). You can also create a
-database user named `mysql`. This database user authenticates through the
-local socket and has the privileges for a full backup. When the `mysql`
-operating system user runs *xtrabackup*, the connection needs no password.
-
-The connection uses the local socket. Set the `--socket` option if the server
-socket is not in the default location.
-
-Socket authentication needs the `auth_socket` plugin. Check whether the plugin
-is active:
+Create a database user named `mysql` with the privileges for a full backup.
+Replace `<password>` with a password:
 
 ```sql
-SELECT PLUGIN_STATUS FROM INFORMATION_SCHEMA.PLUGINS WHERE PLUGIN_NAME = 'auth_socket';
-```
-
-If the query returns no row, install the plugin:
-
-```sql
-INSTALL PLUGIN auth_socket SONAME 'auth_socket.so';
-```
-
-Run the following statements to create the database user with the
-privileges for a full backup:
-
-```sql
-CREATE USER 'mysql'@'localhost' IDENTIFIED WITH auth_socket;
+CREATE USER 'mysql'@'localhost' IDENTIFIED BY '<password>';
 GRANT BACKUP_ADMIN, PROCESS, RELOAD, LOCK TABLES, REPLICATION CLIENT ON *.* TO 'mysql'@'localhost';
 GRANT SELECT ON performance_schema.log_status TO 'mysql'@'localhost';
 GRANT SELECT ON performance_schema.keyring_component_status TO 'mysql'@'localhost';
 GRANT SELECT ON performance_schema.replication_group_members TO 'mysql'@'localhost';
 ```
 
-## Scheduled backups
-
-A `cron` job runs *xtrabackup* as `mysql` when you set the user field in an
-`/etc/cron.d` entry:
-
-```text
-30 1 * * * mysql xtrabackup --backup --target-dir=/data/backups/$(date +\%F)
-```
-
-A `systemd` service runs *xtrabackup* as `mysql` with `User=mysql`:
-
-```ini
-[Service]
-User=mysql
-Group=mysql
-ExecStart=/usr/bin/xtrabackup --backup --target-dir=/data/backups/full
-```
+Pass the password with the `--password` option. See
+[Connection and privileges needed](privileges.md).
 
 ## Run xtrabackup as a dedicated user
 
