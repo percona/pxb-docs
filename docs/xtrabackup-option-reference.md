@@ -76,13 +76,15 @@ Introduced in Percona XtraBackup 8.4.0-9.
 
 This option sets the file with the OpenID Connect (OIDC) ID token for an account `IDENTIFIED WITH auth_openid_connect`. xtrabackup sends the token instead of a password on every connection to the server.
 
-* You cannot combine this option with [`--password`](#password). `--skip-password` is allowed.
+* You cannot combine this option with a non-empty [`--password`](#password) value or with `-p`. `--skip-password` and an empty `--password=` are allowed.
 
 * xtrabackup loads the `authentication_openid_connect_client` plugin from [`--xtrabackup-plugin-dir`](#xtrabackup-plugin-dir).
 
 * A relative path starts from the directory where you start xtrabackup. A path that starts with `~/` starts from your home directory.
 
 * The connection must use a Unix socket or TLS.
+
+* The `--history` connection uses the token only when you set neither `--history-user` nor `--history-password`.
 
 For details, see [OpenID Connect authentication](openid-connect-authentication.md).
 
@@ -840,7 +842,7 @@ Usage: `--password=PASSWORD`
 
 This option accepts a string argument that specifies the password used when connecting to the database.
 
-You cannot combine this option with [`--authentication-openid-connect-client-id-token-file`](#authentication-openid-connect-client-id-token-file).
+You cannot combine a non-empty password with [`--authentication-openid-connect-client-id-token-file`](#authentication-openid-connect-client-id-token-file).
 
 ### plugin-load
 

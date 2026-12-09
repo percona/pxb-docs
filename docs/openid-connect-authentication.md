@@ -20,17 +20,17 @@ A backup with OIDC authentication runs as follows:
 
 5. The server plugin checks the token signature, issuer, audience, expiry time, and subject. If all checks pass, the server lets xtrabackup in.
 
-xtrabackup uses the same token for every connection to the server:
+xtrabackup uses the same token for every connection that xtrabackup opens to the server:
 
-* The main backup connection
+* The main backup connection, on every backup
 
-* The metadata lock (MDL) connection
+* The redo log archiving connection, on every backup. xtrabackup uses this connection to check whether redo log archiving is set up on the server.
 
-* The query killer connection
+* The metadata lock (MDL) connection, only with [`--lock-ddl-per-table`](xtrabackup-option-reference.md#lock-ddl-per-table)
 
-* The redo log archiving connection
+* The query killer connection, only with [`--kill-long-queries-timeout`](xtrabackup-option-reference.md#kill-long-queries-timeout)
 
-* The redo log consumer connection
+* The redo log consumer connection, only with [`--register-redo-log-consumer`](xtrabackup-option-reference.md#register-redo-log-consumer)
 
 The `--prepare` and `--copy-back` modes do not connect to the server and do not need a token.
 
@@ -42,9 +42,9 @@ To back up a server with OIDC authentication, you need the following:
 
 * A database account `IDENTIFIED WITH auth_openid_connect` with the [privileges that xtrabackup needs](privileges.md#privileges-needed).
 
-* A valid ID token for that account in a file. The file must contain only the raw JWT: no spaces, no line breaks, no JSON wrapper, and no `Bearer` prefix. The client plugin accepts files up to 10 KB.
+* A valid ID token for that account in a file. The file must contain only the raw JWT: no spaces, no JSON wrapper, and no `Bearer` prefix. The client plugin accepts one trailing newline (`\n`) at the end of the file, but no other line breaks. A Windows line ending (`\r\n`) breaks the token. The client plugin rejects files larger than 10,000 bytes.
 
-* A secure connection to the server: a Unix socket, or TCP with TLS (`--ssl-mode=REQUIRED`). The client and server plugins refuse a plain TCP connection.
+* A secure connection to the server: a Unix socket, or TCP with TLS. The client and server plugins refuse a plain TCP connection. The client plugin accepts any established TLS session. Set `--ssl-mode=REQUIRED` so that xtrabackup fails at once instead of falling back to plain TCP when TLS is not available.
 
 * The `authentication_openid_connect_client.so` client plugin in the xtrabackup plugin directory. The Percona XtraBackup packages include this file.
 
@@ -137,7 +137,7 @@ Use an absolute path in configuration files and scheduled jobs. Restrict access 
 
 | Option | Behavior with `--authentication-openid-connect-client-id-token-file` |
 |--------|------|
-| `--password` | You cannot use both options. The ID token replaces the password. xtrabackup stops with an error before the backup starts. xtrabackup also refuses `-p` before asking for a password. `--skip-password` sets no password, so xtrabackup accepts this option. |
+| `--password` | You cannot combine the token with a password. The ID token replaces the password. A non-empty `--password` value stops xtrabackup with an error before the backup starts. xtrabackup also refuses `-p` before asking for a password. xtrabackup accepts `--skip-password` and an empty `--password=`, because both set no password. |
 | `--xtrabackup-plugin-dir` | Sets the directory with `authentication_openid_connect_client.so`. |
 | `--socket`, `--host`, `--ssl-mode` | The token goes only over a Unix socket or a TLS connection. Plain TCP fails. |
 | `--history-user`, `--history-password` | Control the credentials for the backup history connection. See [Backup history connection](#backup-history-connection). |
@@ -148,7 +148,13 @@ The [`--history`](store-backup-history.md) option writes a record to the `PERCON
 
 * Without `--history-user` and `--history-password`, the history connection uses the backup credentials, including the ID token.
 
-* With `--history-user`, the history account must log in with a password set by `--history-password`.
+* If you set `--history-user` or `--history-password`, the history connection does not use the token:
+
+    * `--history-user` alone connects as that account with no password.
+
+    * `--history-password` alone connects as the backup user with that password.
+
+    * `--history-user` and `--history-password` together connect as that account with that password.
 
 ## Log messages
 
@@ -164,11 +170,11 @@ Connecting to MySQL server host: localhost, user: bkpuser, password: not set (us
 
 ID tokens are short-lived. Many IdPs issue tokens that expire after a few minutes. xtrabackup does not get or refresh tokens.
 
-xtrabackup opens most connections at the start of the backup, but the query killer connects later. Follow these recommendations:
+xtrabackup opens most connections at the start of the backup, but the query killer connects later. The client plugin reads the token file again on every new connection. Follow these recommendations:
 
 * Get a fresh token right before each backup, for example in the script that starts xtrabackup.
 
-* Make sure the token lifetime covers the whole backup.
+* Make sure the token lifetime covers the whole backup, or refresh the token file while the backup runs. Each new connection reads the current file.
 
 ## Troubleshoot
 
@@ -179,8 +185,10 @@ The server rejects a bad token with a generic `Access denied` message. The serve
 | `--password and --authentication-openid-connect-client-id-token-file are mutually exclusive: the ID token is the credential.` | Remove `--password` from the command line and from the configuration files. |
 | `Cannot load the authentication_openid_connect_client plugin: <reason>` | xtrabackup cannot find the client plugin. Check `--xtrabackup-plugin-dir`. With a binary tarball, set the option to `lib/plugin` in the tarball directory. |
 | `Failed to set the ID token file '<path>' for the authentication_openid_connect_client plugin. Check that the file exists and is readable.` | The file does not exist, or the system user who runs xtrabackup cannot read the file. xtrabackup reports this error before contacting the server. |
-| `The id token file: <path> does not contain a valid JWT.` | The file holds something other than a raw JWT. Save only the `id_token` value, not the access token or the full JSON response. |
-| `Access denied for user ...` | The token expired, the token is not signed by a trusted key, the `sub` claim does not match the account, or the connection is not secure. Check the server error log. For example, `unsecure connection, use TLS, socket or memory` means you need a socket or `--ssl-mode=REQUIRED`. |
+| `The id token file: <path> does not contain a valid JWT.` | The file holds something other than a raw JWT. Save only the `id_token` value, not the access token or the full JSON response. Remove extra line breaks and Windows line endings (`\r\n`). |
+| `The id token file: <path> is not acceptable, file size should be less than 10k.` | The file is larger than 10,000 bytes. Save only the `id_token` value. |
+| `The client-server connection is insecure. Please make sure either a TLS, socket or shared memory connection is established between the client and the server.` | The client plugin refused to send the token over plain TCP. Connect through the Unix socket, or use TLS with `--ssl-mode=REQUIRED`. |
+| `Access denied for user ...` | The token expired, the token is not signed by a trusted key, the `sub` claim does not match the account, or the connection is not secure. Check the server error log. For example, `unsecure connection, use TLS, socket or memory` means you need a socket or TLS. |
 | `Access denied` after a server restart or restore | The server lost the `auth_openid_connect_configuration` value because you set the variable with `SET GLOBAL`. Persist the value with `SET PERSIST`, or set the variable in `my.cnf`. |
 
 For more server-side messages, see [Troubleshoot connection failures in Percona Server for MySQL :octicons-link-external-16:](https://docs.percona.com/percona-server/{{vers}}/openid-connect-authentication.html).
@@ -189,7 +197,7 @@ For more server-side messages, see [Troubleshoot connection failures in Percona 
 
 * The history connection cannot use a different ID token. A history server that trusts another IdP or audience needs a password account.
 
-* xtrabackup does not request, cache, or refresh ID tokens. Your script or operator must provide a valid token before each backup.
+* xtrabackup does not request, cache, or refresh ID tokens. Your script or operator must provide a valid token for every connection.
 
 !!! admonition "See also"
 
