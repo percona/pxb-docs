@@ -42,7 +42,7 @@ Create a project directory with the following structure:
 
 1. Create the project directory and navigate to it:
 
-   ```
+   ```shell
    mkdir pxb-tutorial && cd pxb-tutorial
    ```
 
@@ -50,7 +50,7 @@ Create a project directory with the following structure:
 
 1. Create the secrets directory:
 
-   ```
+   ```shell
    mkdir secrets
    ```
 
@@ -58,7 +58,7 @@ Create a project directory with the following structure:
 
 1. Create the password file:
 
-   ```
+   ```shell
    echo "YourSecurePassword123" > secrets/db_root_pwd.txt
    ```
 
@@ -70,13 +70,13 @@ Create a project directory with the following structure:
 
 1. Verify the project structure:
 
-   ```
+   ```shell
    ls -la
    ```
 
    Expected output
 
-   ```
+   ```text
    total 0
    drwxr-xr-x  3 user  staff   96 Jun  4 10:00 .
    drwxr-xr-x  5 user  staff  160 Jun  4 10:00 ..
@@ -89,7 +89,7 @@ Create a file named `docker-compose.yml` in your project directory. Select the c
 
 **AMD64 (Intel/AMD)**
 
-```
+```yaml
 services:
   # Main Database Engine
   psmysql:
@@ -177,7 +177,7 @@ secrets:
 
 **ARM64 (Apple Silicon Macs)**
 
-```
+```yaml
 services:
   # Main Database Engine
   psmysql:
@@ -283,13 +283,13 @@ Start the primary Percona Server instance and create some test data.
 
 1. Start the primary database:
 
-   ```
+   ```shell
    docker compose up -d psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Running 3/3
     ✔ Network pxb-tutorial_default  Created
     ✔ Volume "pxb-tutorial_mysql_data"  Created
@@ -298,13 +298,13 @@ Start the primary Percona Server instance and create some test data.
 
 1. Wait for the database to initialize (about 30 seconds), then connect to it:
 
-   ```
+   ```shell
    docker exec -it psmysql mysql -uroot -p
    ```
 
    Expected output
 
-   ```
+   ```text
    Enter password:
    Welcome to the MySQL monitor.  Commands end with ; or \g.
    Your MySQL connection id is 8
@@ -326,27 +326,27 @@ Start the primary Percona Server instance and create some test data.
 
 1. Create a test database and table:
 
-   ```
+   ```sql
    CREATE DATABASE mydb;
    ```
 
    Expected output
 
-   ```
+   ```text
    Query OK, 1 row affected (0.01 sec)
    ```
 
-   ```
+   ```sql
    USE mydb;
    ```
 
    Expected output
 
-   ```
+   ```text
    Database changed
    ```
 
-   ```
+   ```sql
    CREATE TABLE employees (
        id INT AUTO_INCREMENT PRIMARY KEY,
        name VARCHAR(100),
@@ -357,11 +357,11 @@ Start the primary Percona Server instance and create some test data.
 
    Expected output
 
-   ```
+   ```text
    Query OK, 0 rows affected (0.03 sec)
    ```
 
-   ```
+   ```sql
    INSERT INTO employees (name, email, country) VALUES
        ('Erasmus Richardson', 'erasmus@example.com', 'England'),
        ('Jenna French', 'jenna@example.com', 'Canada'),
@@ -370,20 +370,20 @@ Start the primary Percona Server instance and create some test data.
 
    Expected output
 
-   ```
+   ```text
    Query OK, 3 rows affected (0.01 sec)
    Records: 3  Duplicates: 0  Warnings: 0
    ```
 
 1. Verify the data was inserted:
 
-   ```
+   ```sql
    SELECT * FROM employees;
    ```
 
    Expected output
 
-   ```
+   ```text
    +----+--------------------+---------------------+---------+
    | id | name               | email               | country |
    +----+--------------------+---------------------+---------+
@@ -396,13 +396,13 @@ Start the primary Percona Server instance and create some test data.
 
 1. Exit the MySQL client:
 
-   ```
+   ```sql
    exit
    ```
 
    Expected output
 
-   ```
+   ```text
    Bye
    ```
 
@@ -412,13 +412,13 @@ Run the backup service to create a full backup and prepare it for restoration.
 
 1. Run the backup task:
 
-   ```
+   ```shell
    docker compose run --rm pxb-backup
    ```
 
    Expected output
 
-   ```
+   ```text
    xtrabackup version 8.4.0-2 based on MySQL server 8.4.2 Linux (x86_64)
    ...
    [Note] [MY-011825] [Xtrabackup] Executing LOCK TABLES FOR BACKUP
@@ -447,20 +447,20 @@ Do the following to validate the backup:
 
 1. Start the validation container:
 
-   ```
+   ```shell
    docker compose up -d pxb-validate
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Running 1/1
     ✔ Container pxb_validate  Started
    ```
 
 1. Check the container logs to ensure it initializes properly:
 
-   ```
+   ```shell
    docker compose logs pxb-validate
    ```
 
@@ -468,7 +468,7 @@ Do the following to validate the backup:
 
    Expected output
 
-   ```
+   ```text
    pxb_validate  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 7
    ...
    pxb_validate  | [System] [MY-011323] [Server] X Plugin ready for connections.
@@ -477,7 +477,7 @@ Do the following to validate the backup:
 
 1. Connect to the validation instance on port `3307` and verify your data:
 
-   ```
+   ```shell
    docker exec -it pxb_validate mysql -uroot -p -e "SELECT * FROM mydb.employees;"
    ```
 
@@ -485,7 +485,7 @@ Do the following to validate the backup:
 
    Expected output
 
-   ```
+   ```text
    Enter password:
    +----+--------------------+---------------------+---------+
    | id | name               | email               | country |
@@ -498,13 +498,13 @@ Do the following to validate the backup:
 
 1. Stop the validation container when finished:
 
-   ```
+   ```shell
    docker compose stop pxb-validate
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Stopping 1/1
     ✔ Container pxb_validate  Stopped
    ```
@@ -521,26 +521,26 @@ Do the following to simulate a disaster:
 
 1. Stop the primary database container:
 
-   ```
+   ```shell
    docker compose stop psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Stopping 1/1
     ✔ Container psmysql  Stopped
    ```
 
 1. Wipe the production data directory (simulating drive failure or data corruption):
 
-   ```
+   ```shell
    docker compose run --rm --user root psmysql bash -c "rm -rf /var/lib/mysql/*"
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Creating 1/0
     ✔ Container pxb-tutorial-psmysql-run-xxxxx  Created
    [+] Running 1/0
@@ -553,24 +553,24 @@ Do the following to simulate a disaster:
 
    If you attempt to start the database now, it will fail because its data files are missing:
 
-   ```
+   ```shell
    docker compose start psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Running 1/1
     ✔ Container psmysql  Started
    ```
 
-   ```
+   ```shell
    docker compose logs psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    psmysql  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 1
    psmysql  | [System] [MY-013576] [InnoDB] InnoDB initialization has started.
    psmysql  | [ERROR] [MY-012224] [InnoDB] Tablespace open failed for '"./ibdata1"'
@@ -589,26 +589,26 @@ Run the restore service to copy the backup files back to the primary database vo
 
 1. Stop the primary database if the container is running:
 
-   ```
+   ```shell
    docker compose stop psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Stopping 1/1
     ✔ Container psmysql  Stopped
    ```
 
 1. Run the restore task:
 
-   ```
+   ```shell
    docker compose run --rm pxb-restore
    ```
 
    Expected output
 
-   ```
+   ```text
    ==> Clearing current database directory...
    ==> Restoring physical data files from backupvol...
    xtrabackup version 8.4.0-2 based on MySQL server 8.4.2 Linux (x86_64)
@@ -629,26 +629,26 @@ Start the primary database and confirm that your data has been recovered.
 
 1. Start the primary database:
 
-   ```
+   ```shell
    docker compose start psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Running 1/1
     ✔ Container psmysql  Started
    ```
 
 1. Check the logs to ensure it starts successfully:
 
-   ```
+   ```shell
    docker compose logs psmysql
    ```
 
    Expected output
 
-   ```
+   ```text
    psmysql  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 1
    psmysql  | [System] [MY-013576] [InnoDB] InnoDB initialization has started.
    psmysql  | [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
@@ -660,7 +660,7 @@ Start the primary database and confirm that your data has been recovered.
 
 1. Connect and verify your data is restored:
 
-   ```
+   ```shell
    docker exec -it psmysql mysql -uroot -p -e "SELECT * FROM mydb.employees;"
    ```
 
@@ -668,7 +668,7 @@ Start the primary database and confirm that your data has been recovered.
 
    Expected output
 
-   ```
+   ```text
    Enter password:
    +----+--------------------+---------------------+---------+
    | id | name               | email               | country |
@@ -693,7 +693,7 @@ One of the most common issues when restoring backups in Docker environments is f
 
 If you skip the `chown -R mysql:mysql /var/lib/mysql` step, MySQL fails to start with permission errors similar to:
 
-```
+```text
 [ERROR] [MY-010187] [Server] Could not open file '/var/lib/mysql/ibdata1' for reading: Permission denied
 ```
 
@@ -703,13 +703,13 @@ To remove all containers, volumes, and resources created by this tutorial:
 
 1. Remove Docker containers and volumes:
 
-   ```
+   ```shell
    docker compose down -v
    ```
 
    Expected output
 
-   ```
+   ```text
    [+] Running 5/5
     ✔ Container pxb_validate  Removed
     ✔ Container psmysql       Removed
@@ -720,7 +720,7 @@ To remove all containers, volumes, and resources created by this tutorial:
 
 1. Remove the secrets directory:
 
-   ```
+   ```shell
    rm -rf secrets/
    ```
 
@@ -728,7 +728,7 @@ To remove all containers, volumes, and resources created by this tutorial:
 
 1. Optionally, remove the project directory:
 
-   ```
+   ```shell
    cd .. && rm -rf pxb-tutorial/
    ```
 
@@ -743,6 +743,6 @@ To remove all containers, volumes, and resources created by this tutorial:
 
 ## Next steps
 
-- Learn about [incremental backups](https://docs.percona.com/percona-xtrabackup/8.4/create-incremental-backup.html) to reduce backup time and storage
-- Explore [streaming backups](https://docs.percona.com/percona-xtrabackup/8.4/take-streaming-backup.html) for direct-to-cloud storage
-- Review [backup encryption](https://docs.percona.com/percona-xtrabackup/8.4/encrypt-backups.html) for securing backup data
+- Learn about [incremental backups](https://docs.percona.com/percona-xtrabackup/8.4/create-incremental-backup.md) to reduce backup time and storage
+- Explore [streaming backups](https://docs.percona.com/percona-xtrabackup/8.4/take-streaming-backup.md) for direct-to-cloud storage
+- Review [backup encryption](https://docs.percona.com/percona-xtrabackup/8.4/encrypt-backups.md) for securing backup data

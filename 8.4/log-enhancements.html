@@ -126,7 +126,7 @@ provide the progress of an operation or more information about errors.">
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/log-enhancements.md"></head>
   
   
     
@@ -136,7 +136,7 @@ provide the progress of an operation or more information about errors.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/log-enhancements.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/log-enhancements.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6046,25 +6046,25 @@ provide the progress of an operation or more information about errors.</p>
 <ul>
 <li>The backup log statement header has the name of the module, <code>xtrabackup</code>, which generated the statement but no timestamp:</li>
 </ul>
-<p><div class="highlight"><pre><span></span><code>xtrabackup:<span class="w"> </span>recognized<span class="w"> </span>client<span class="w"> </span>arguments:<span class="w"> </span>--parallel<span class="o">=</span><span class="m">4</span><span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span>--backup<span class="o">=</span><span class="m">1</span>
+<p><div class="language-shell highlight"><pre><span></span><code>xtrabackup:<span class="w"> </span>recognized<span class="w"> </span>client<span class="w"> </span>arguments:<span class="w"> </span>--parallel<span class="o">=</span><span class="m">4</span><span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span>--backup<span class="o">=</span><span class="m">1</span>
 </code></pre></div>
 The output should be similar to the following:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>./bin/xtrabackup version 8.4.0-8 based on MySQL server 8.4 Linux (x86_64) (revision id: b0f75188ca3)
+<div class="language-text no-copy highlight"><pre><span></span><code>./bin/xtrabackup version 8.4.0-8 based on MySQL server 8.4 Linux (x86_64) (revision id: b0f75188ca3)
 </code></pre></div>
 </details>
 <ul>
 <li>The copy-back log statement has a timestamp but no module name. The
   timestamp is a mix of UTC and the local timezone.</li>
 </ul>
-<div class="no-copy highlight"><pre><span></span><code>220322 19:05:13 [01] Copying undo_001 to /data/backups/undo_001
+<div class="language-text no-copy highlight"><pre><span></span><code>220322 19:05:13 [01] Copying undo_001 to /data/backups/undo_001
 </code></pre></div>
 <ul>
 <li>The following prepare log statements do not have header information,
   which makes diagnosing an issue more difficult.</li>
 </ul>
-<div class="no-copy highlight"><pre><span></span><code>Completed space ID check of 1008 files.
+<div class="language-text no-copy highlight"><pre><span></span><code>Completed space ID check of 1008 files.
 Initializing buffer pool, total size = 128.000000M, instances = 1, chunk size =128.000000M
 Completed initialization of buffer pool
 If the mysqld execution user is authorized, page cleaner thread priority can be changed. See the man page of setpriority().
@@ -6095,7 +6095,7 @@ The uniformity of the headers makes it easier to follow an operation’s progres
 or review the log to diagnose issues.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>2026-10-13T17:14:23.102525-00:00 0 [Note] [MY-011825] [Xtrabackup] This target seems to be not prepared yet.
+<div class="language-text no-copy highlight"><pre><span></span><code>2026-10-13T17:14:23.102525-00:00 0 [Note] [MY-011825] [Xtrabackup] This target seems to be not prepared yet.
 2026-10-13T17:14:23.126368-00:00 0 [Note] [MY-011825] [Xtrabackup] xtrabackup_logfile detected: size=8388608, start_lsn=(36478353)
 2026-10-13T17:14:23.129484-00:00 0 [Note] [MY-011825] [Xtrabackup] using the following InnoDB configuration for recovery:
 2026-10-13T17:14:23.129502-00:00 0 [Note] [MY-011825] [Xtrabackup] innodb_data_home_dir = .
@@ -6273,8 +6273,6 @@ or review the log to diagnose issues.</p>
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

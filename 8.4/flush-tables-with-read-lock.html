@@ -124,7 +124,7 @@
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/flush-tables-with-read-lock.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/flush-tables-with-read-lock.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/flush-tables-with-read-lock.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6168,7 +6168,7 @@ issued before start to kill. Default if <code>0</code>, not to kill.</p>
 <p>Running the xtrabackup with the following options will cause xtrabackup
 to spend no longer than 3 minutes waiting for all queries older than 40 seconds
 to complete.</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--ftwrl-wait-threshold<span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--ftwrl-wait-threshold<span class="o">=</span><span class="m">40</span><span class="w"> </span><span class="se">\</span>
 --ftwrl-wait-query-type<span class="o">=</span>all<span class="w"> </span>--ftwrl-wait-timeout<span class="o">=</span><span class="m">180</span><span class="w"> </span><span class="se">\</span>
 --kill-long-queries-timeout<span class="o">=</span><span class="m">20</span><span class="w"> </span>--kill-long-query-type<span class="o">=</span>all<span class="w"> </span><span class="se">\</span>
 --target-dir<span class="o">=</span>/data/backups/
@@ -6335,8 +6335,6 @@ it will kill all queries which are running longer that the <code>FLUSH TABLES WI
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

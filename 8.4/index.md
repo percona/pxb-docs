@@ -2,7 +2,7 @@
 
 # Percona XtraBackup 8.4 Documentation
 
-This documentation is for the latest release: [Percona XtraBackup 8.4.0-8](https://docs.percona.com/percona-xtrabackup/8.4/release-notes/8.4.0-8.html) release notes.
+This documentation is for the latest release: [Percona XtraBackup 8.4.0-8](https://docs.percona.com/percona-xtrabackup/8.4/release-notes/8.4.0-8.md) release notes.
 
 Percona XtraBackup is an open source hot backup utility for MySQL-based servers that keep your database fully available during planned maintenance windows.
 
@@ -16,25 +16,25 @@ Taking your backup with Percona XtraBackup is easy. Follow our documentation gui
 
 Get started quickly with our Quickstart guide.
 
-[Quickstart guide](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-overview.html)
+[Quickstart guide](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-overview.md)
 
 ### Installation guides
 
 Find the best installation solution with our step-by-step installation instructions.
 
-[Installation instructions](https://docs.percona.com/percona-xtrabackup/8.4/installation.html)
+[Installation instructions](https://docs.percona.com/percona-xtrabackup/8.4/installation.md)
 
 ## Binaries
 
 Learn about the Percona XtraBackup binaries: xtrabackup, xbcloud, xbcrypt, and xbstream.
 
-[Binaries](https://docs.percona.com/percona-xtrabackup/8.4/binaries-overview.html)
+[Binaries](https://docs.percona.com/percona-xtrabackup/8.4/binaries-overview.md)
 
 ### Backup management
 
 Learn about the different types of backups and how to take them.
 
-[Backup management](https://docs.percona.com/percona-xtrabackup/8.4/backup-overview.html)
+[Backup management](https://docs.percona.com/percona-xtrabackup/8.4/backup-overview.md)
 
 ## Supported storage engines
 
@@ -59,4 +59,4 @@ InnoDB tables are locked while copying non-InnoDB data.
 
 See also
 
-[Dependency compatibility and limitations](https://docs.percona.com/percona-xtrabackup/8.4/update-curl-utility.html)
+[Dependency compatibility and limitations](https://docs.percona.com/percona-xtrabackup/8.4/update-curl-utility.md)

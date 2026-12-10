@@ -6,7 +6,7 @@ This example demonstrates how to set up daily full backups and hourly incrementa
 
 ## Version changes
 
-Percona XtraBackup 8.4.0-8 renames the `--incremental-basedir` option to [`--backup-incremental-base`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.html#backup-incremental-base). Percona XtraBackup still accepts `--incremental-basedir` but prints a deprecation warning. A future release will remove `--incremental-basedir`, so update your scripts to use `--backup-incremental-base`. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
+Percona XtraBackup 8.4.0-8 renames the `--incremental-basedir` option to [`--backup-incremental-base`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.md#backup-incremental-base). Percona XtraBackup still accepts `--incremental-basedir` but prints a deprecation warning. A future release will remove `--incremental-basedir`, so update your scripts to use `--backup-incremental-base`. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
 
 ## Assumptions
 
@@ -18,7 +18,7 @@ Percona XtraBackup 8.4.0-8 renames the `--incremental-basedir` option to [`--bac
 
 Credentials and security
 
-Using `--password` on the command line exposes the password in process lists (for example, `ps`). For production, use a [configuration file](https://docs.percona.com/percona-xtrabackup/8.4/configure-xtrabackup.html) or a login path (for example, `--login-path`) instead of passing the password on the command line.
+Using `--password` on the command line exposes the password in process lists (for example, `ps`). For production, use a [configuration file](https://docs.percona.com/percona-xtrabackup/8.4/configure-xtrabackup.md) or a login path (for example, `--login-path`) instead of passing the password on the command line.
 
 ## Daily full backup script
 
@@ -35,7 +35,7 @@ The following script defines the server details such as hostname, username, pass
 
 The script does not verify that the backup completed successfully; consider checking the exit code of `xtrabackup` and only then echoing success or writing to logs.
 
-```
+```bash
 #!/bin/bash
 # Set server details (replace with your actual values)
 SERVER_HOST="your_server_hostname"
@@ -68,7 +68,7 @@ fi
 
 You can schedule this script to run automatically using cron. For example, to run it every day at midnight (00:00), add this line to your crontab:
 
-```
+```bash
 0 0 * * * /path/to/daily_full_backup.sh
 ```
 
@@ -78,7 +78,7 @@ The hourly script uses the same server details as the daily script. The script u
 
 **Percona XtraBackup 8.4.0-8 and later**
 
-```
+```bash
 #!/bin/bash
 # Set server details (same as daily script)
 SERVER_HOST="your_server_hostname"
@@ -119,7 +119,7 @@ fi
 
 **Before Percona XtraBackup 8.4.0-8**
 
-```
+```bash
 #!/bin/bash
 # Set server details (same as daily script)
 SERVER_HOST="your_server_hostname"
@@ -170,7 +170,7 @@ Each incremental must be based on a **completed** full or incremental backup. If
 
 Schedule this script to run every hour using cron:
 
-```
+```bash
 0 * * * * /path/to/hourly_incremental_backup.sh
 ```
 
@@ -182,9 +182,9 @@ To restore from a full backup and its incrementals you must:
 1. **Apply each incremental in order** (oldest to newest) to the same target directory.
 1. **Prepare again** (apply redo and undo) so the backup is consistent.
 
-All incrementals that you apply must form a single chain from one full backup: each incremental is based on the previous one or on the full. Do not mix incrementals from different full backups in one restore. For step-by-step commands, see [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.html), [Prepare an incremental backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-incremental-backup.html), and [Restore full and incremental backups](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.html).
+All incrementals that you apply must form a single chain from one full backup: each incremental is based on the previous one or on the full. Do not mix incrementals from different full backups in one restore. For step-by-step commands, see [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.md), [Prepare an incremental backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-incremental-backup.md), and [Restore full and incremental backups](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md).
 
 ## Next steps
 
-- [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.html) and [prepare an incremental backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-incremental-backup.html) before restore.
-- [Restore full and incremental backups](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.html) when you need to recover data.
+- [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.md) and [prepare an incremental backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-incremental-backup.md) before restore.
+- [Restore full and incremental backups](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md) when you need to recover data.

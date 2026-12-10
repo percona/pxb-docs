@@ -124,7 +124,7 @@
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/dump-schema.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/dump-schema.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/dump-schema.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6061,7 +6061,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h1 id="dump-schema-for-all-tables">Dump schema for all tables<a data-markdown-ignore class="headerlink" href="#dump-schema-for-all-tables" title="Permanent link">&para;</a></h1>
 <p>This script is designed to dump the schemas of all tables from each database in a MySQL server instance, excluding the system databases, into separate files.</p>
 <p>The script should be modified for your specific use case before you run it. For example, you may want to exclude certain tables or databases, or specify a different output directory.</p>
-<div class="highlight"><pre><span></span><code>print_usage<span class="o">()</span><span class="w"> </span><span class="o">{</span>
+<div class="language-shell highlight"><pre><span></span><code>print_usage<span class="o">()</span><span class="w"> </span><span class="o">{</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Usage: </span><span class="nv">$0</span><span class="s2"> [--defaults-file=&lt;file&gt;] [--destination-dir=&lt;directory&gt;]"</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"  --defaults-file=&lt;file&gt;      (Optional) Path to MySQL defaults file (e.g., /etc/my.cnf)"</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"  --destination-dir=&lt;directory&gt; (Optional) Directory to save the schema dumps (default: schema_dumps)"</span>
@@ -6158,7 +6158,7 @@ mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span>
 <ul>
 <li>Run the following command to make the script executable:  </li>
 </ul>
-<div class="highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>dump_schemas.sh
+<div class="language-shell highlight"><pre><span></span><code>chmod<span class="w"> </span>+x<span class="w"> </span>dump_schemas.sh
 </code></pre></div>
 </li>
 <li>
@@ -6166,12 +6166,12 @@ mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span>
 <ul>
 <li>Check if <code>mysqldump</code> is installed by running:  </li>
 </ul>
-<div class="highlight"><pre><span></span><code>which<span class="w"> </span>mysqldump
+<div class="language-shell highlight"><pre><span></span><code>which<span class="w"> </span>mysqldump
 </code></pre></div>
 <ul>
 <li>If <code>mysqldump</code> is not installed or not available in your PATH, install it using:  </li>
 </ul>
-<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>mysql-client
+<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>mysql-client
 </code></pre></div>
 </li>
 <li>
@@ -6179,22 +6179,22 @@ mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span>
 <ul>
 <li>
 <p>See the usage instructions, run:</p>
-<div class="highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>--help
+<div class="language-shell highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>--help
 </code></pre></div>
 </li>
 <li>
 <p>Specify a MySQL defaults file (for example, <code>~/.my.cnf</code>) and destination directory for the schema dumps, run:</p>
-<div class="highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>--defaults-file<span class="o">=</span>/path/to/my.cnf<span class="w"> </span>--destination-dir<span class="o">=</span>/path/to/output
+<div class="language-shell highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>--defaults-file<span class="o">=</span>/path/to/my.cnf<span class="w"> </span>--destination-dir<span class="o">=</span>/path/to/output
 </code></pre></div>
 </li>
 <li>
 <p>If you do not have a <code>defaults-file</code>, use the script defaults of a hardcoded password or an environment variable, if set. Specify only the destination directory:</p>
-<div class="highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>--destination-dir<span class="o">=</span>/path/to/output
+<div class="language-shell highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>--destination-dir<span class="o">=</span>/path/to/output
 </code></pre></div>
 </li>
 <li>
 <p>To use the hardcoded password and default destination directory, <code>schema_dumps</code>, use:</p>
-<div class="highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>
+<div class="language-shell highlight"><pre><span></span><code>./dump_schemas.sh<span class="w"> </span>
 </code></pre></div>
 </li>
 </ul>
@@ -6207,11 +6207,11 @@ mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span>
 </li>
 <li>
 <p>The dumped schemas are organized as follows:  </p>
-<div class="highlight"><pre><span></span><code>find<span class="w"> </span>.
+<div class="language-shell highlight"><pre><span></span><code>find<span class="w"> </span>.
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>.
+<div class="language-text no-copy highlight"><pre><span></span><code>.
 ./test
 ./test/t4.sql
 ./test/t3.sql
@@ -6411,8 +6411,6 @@ mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span>
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

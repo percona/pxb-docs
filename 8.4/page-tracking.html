@@ -127,7 +127,7 @@ This operation removes the need to scan the pages in the database.">
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/page-tracking.md"></head>
   
   
     
@@ -137,7 +137,7 @@ This operation removes the need to scan the pages in the database.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/page-tracking.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/page-tracking.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6241,12 +6241,12 @@ error. Percona XtraBackup does not start the backup.</p>
 <ol>
 <li>
 <p>Install the <code>mysqlbackup</code> component and enable it on the server:</p>
-<div class="highlight"><pre><span></span><code><span class="n">INSTALL</span><span class="w"> </span><span class="n">COMPONENT</span><span class="w"> </span><span class="ss">"file://component_mysqlbackup"</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="n">INSTALL</span><span class="w"> </span><span class="n">COMPONENT</span><span class="w"> </span><span class="ss">"file://component_mysqlbackup"</span><span class="p">;</span>
 </code></pre></div>
 </li>
 <li>
 <p>Check whether the <code>mysqlbackup</code> component is installed successfully:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="n">component</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">mysql</span><span class="p">.</span><span class="n">component</span>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">component_urn</span><span class="o">=</span><span class="s1">'file://component_mysqlbackup'</span><span class="p">;</span>
 </code></pre></div>
 </li>
@@ -6254,7 +6254,7 @@ error. Percona XtraBackup does not start the backup.</p>
 <h2 id="start-page-tracking-manually">Start page tracking manually<a data-markdown-ignore class="headerlink" href="#start-page-tracking-manually" title="Permanent link">&para;</a></h2>
 <p>After the <code>mysqlbackup</code> component is active on the server, start page tracking
 with the following statement:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_set</span><span class="p">(</span><span class="k">true</span><span class="p">);</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_set</span><span class="p">(</span><span class="k">true</span><span class="p">);</span>
 </code></pre></div>
 <p>Start page tracking before you take the first backup. This avoids a delay in
 the first full backup that uses page tracking. Without this statement, Percona
@@ -6262,7 +6262,7 @@ XtraBackup can pause during that backup. The following is an example of the
 message:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>xtrabackup: pagetracking: Sleeping for 1 second, waiting for checkpoint lsn 17852922 /
+<div class="language-text no-copy highlight"><pre><span></span><code>xtrabackup: pagetracking: Sleeping for 1 second, waiting for checkpoint lsn 17852922 /
 to reach to page tracking start lsn 21353759
 </code></pre></div>
 </details>
@@ -6271,7 +6271,7 @@ higher than the server checkpoint LSN.</p>
 <h2 id="check-the-lsn-value">Check the LSN value<a data-markdown-ignore class="headerlink" href="#check-the-lsn-value" title="Permanent link">&para;</a></h2>
 <p>Check the LSN where page tracking starts to track changed pages with the
 following statement:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_get_start_lsn</span><span class="p">();</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_get_start_lsn</span><span class="p">();</span>
 </code></pre></div>
 <h2 id="use-page-tracking">Use page tracking<a data-markdown-ignore class="headerlink" href="#use-page-tracking" title="Permanent link">&para;</a></h2>
 <p>Enable page tracking for full and incremental backups with the
@@ -6300,19 +6300,19 @@ data.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">Full backup</label><label for="__tabbed_1_2">Incremental backup</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span><span class="nv">$FULL_BACK</span><span class="w"> </span>--page-tracking
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span><span class="nv">$FULL_BACK</span><span class="w"> </span>--page-tracking
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_2_1">8.4.0-8 and later</label><label for="__tabbed_2_2">Earlier than 8.4.0-8</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span><span class="nv">$INC_BACKUP</span><span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span><span class="nv">$INC_BACKUP</span><span class="w"> </span><span class="se">\</span>
 --backup-incremental-base<span class="o">=</span><span class="nv">$FULL_BACKUP</span><span class="w"> </span>--page-tracking
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span><span class="nv">$INC_BACKUP</span><span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span><span class="nv">$INC_BACKUP</span><span class="w"> </span><span class="se">\</span>
 --incremental-basedir<span class="o">=</span><span class="nv">$FULL_BACKUP</span><span class="w"> </span>--page-tracking
 </code></pre></div>
 </div>
@@ -6379,13 +6379,13 @@ value. Set a fixed value only if <code>auto</code> does not give the best result
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_3_1">8.4.0-8 and later</label><label for="__tabbed_3_2">Earlier than 8.4.0-8</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/inc1<span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/inc1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--backup-incremental-base<span class="o">=</span>/data/full<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--page-tracking<span class="w"> </span>--page-tracking-merge-gap<span class="o">=</span><span class="m">8</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/inc1<span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/inc1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--incremental-basedir<span class="o">=</span>/data/full<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--page-tracking<span class="w"> </span>--page-tracking-merge-gap<span class="o">=</span><span class="m">8</span>
 </code></pre></div>
@@ -6420,7 +6420,7 @@ the gap. The backup log also suggests a value to set. Check these log lines
 when you compare a fixed value with <code>auto</code>.</p>
 <h2 id="stop-page-tracking">Stop page tracking<a data-markdown-ignore class="headerlink" href="#stop-page-tracking" title="Permanent link">&para;</a></h2>
 <p>To stop page tracking, run the following statement:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_set</span><span class="p">(</span><span class="k">false</span><span class="p">);</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_set</span><span class="p">(</span><span class="k">false</span><span class="p">);</span>
 </code></pre></div>
 <h2 id="purge-page-tracking-data">Purge page tracking data<a data-markdown-ignore class="headerlink" href="#purge-page-tracking-data" title="Permanent link">&para;</a></h2>
 <p>Page tracking creates a file in the <code>datadir</code> of the server to collect data
@@ -6429,7 +6429,7 @@ and restart the server, page tracking creates another file. Page tracking also
 keeps the old file. The old file grows until you stop page tracking explicitly.</p>
 <p>Create a full backup after you purge the page tracking data. To purge the page
 tracking data, run the following statements:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_set</span><span class="p">(</span><span class="k">false</span><span class="p">);</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_set</span><span class="p">(</span><span class="k">false</span><span class="p">);</span>
 <span class="k">SELECT</span><span class="w"> </span><span class="n">mysqlbackup_page_track_purge_up_to</span><span class="p">(</span><span class="mi">9223372036854775807</span><span class="p">);</span>
 <span class="cm">/* Specify the LSN up to which you want to purge page tracking data.</span>
 <span class="cm">9223372036854775807 is the highest possible LSN which purges all page</span>
@@ -6438,7 +6438,7 @@ tracking data, run the following statements:</p>
 </code></pre></div>
 <h2 id="uninstall-the-mysqlbackup-component">Uninstall the <code>mysqlbackup</code> component<a data-markdown-ignore class="headerlink" href="#uninstall-the-mysqlbackup-component" title="Permanent link">&para;</a></h2>
 <p>To uninstall the <code>mysqlbackup</code> component, run the following statement:</p>
-<div class="highlight"><pre><span></span><code><span class="n">UNINSTALL</span><span class="w"> </span><span class="n">COMPONENT</span><span class="w"> </span><span class="ss">"file://component_mysqlbackup"</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="n">UNINSTALL</span><span class="w"> </span><span class="n">COMPONENT</span><span class="w"> </span><span class="ss">"file://component_mysqlbackup"</span><span class="p">;</span>
 </code></pre></div>
 
 
@@ -6599,8 +6599,6 @@ tracking data, run the following statements:</p>
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

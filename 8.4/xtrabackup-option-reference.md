@@ -14,13 +14,13 @@ You invoke xtrabackup in one of the following modes:
 
 When you intend to run xtrabackup in any of these modes, use the following syntax:
 
-```
+```shell
 xtrabackup [--defaults-file=#] --backup|--prepare|--copy-back [OPTIONS]
 ```
 
 For example, the `--prepare` mode is applied as follows:
 
-```
+```shell
 xtrabackup --prepare --target-dir=/data/backup/mysql/
 ```
 
@@ -56,7 +56,7 @@ This option causes only the redo stage to be performed when preparing a backup. 
 
 Usage: `--backup`
 
-Make a backup and place it in `--target-dir`. See [Create a full backup](https://docs.percona.com/percona-xtrabackup/8.4/create-full-backup.html)
+Make a backup and place it in `--target-dir`. See [Create a full backup](https://docs.percona.com/percona-xtrabackup/8.4/create-full-backup.md)
 
 ### backup-incremental-base
 
@@ -94,7 +94,7 @@ This option checks if Percona XtraBackup has all the required privileges. If a r
 
 Example output
 
-```
+```text
 xtrabackup: Error: missing required privilege LOCK TABLES on *.*
 xtrabackup: Warning: missing required privilege REPLICATION CLIENT on *.*
 ```
@@ -113,7 +113,7 @@ Percona XtraBackup runs validation in read-only mode and does not modify backup 
 
 If validation detects corruption, xtrabackup reports the affected tables and returns a non-zero exit code after completing all checks.
 
-For more information, see [InnoDB B-tree integrity validation during prepare](https://docs.percona.com/percona-xtrabackup/8.4/innodb-btree-check.html).
+For more information, see [InnoDB B-tree integrity validation during prepare](https://docs.percona.com/percona-xtrabackup/8.4/innodb-btree-check.md).
 
 ### close-files
 
@@ -267,7 +267,7 @@ This option controls creating a new dump of the buffer pool content.
 
 The xtrabackup binary requests the server to start the buffer pool dump. This operation may take time to complete and is done in the background. The beginning of a backup with the option reports that the dump has been completed.
 
-```
+```shell
 xtrabackup --backup --dump-innodb-buffer-pool --target-dir=/home/user/backup
 ```
 
@@ -331,15 +331,15 @@ To adjust the chunk size for encrypted files, use [`--read-buffer-size`](#read-b
 
 Usage: `--estimate-memory=#`
 
-The option lets you enable or disable the [Smart memory estimation](https://docs.percona.com/percona-xtrabackup/8.4/smart-memory-estimation.html) feature. The default value is OFF. Enable the feature by setting `--estimate-memory=ON` in the backup phase and setting the `--use-free-memory-pct` option in the `--prepare` phase. If the `--estimate-memory` setting is disabled, the `--use-free-memory-pct` setting is ignored.
+The option lets you enable or disable the [Smart memory estimation](https://docs.percona.com/percona-xtrabackup/8.4/smart-memory-estimation.md) feature. The default value is OFF. Enable the feature by setting `--estimate-memory=ON` in the backup phase and setting the `--use-free-memory-pct` option in the `--prepare` phase. If the `--estimate-memory` setting is disabled, the `--use-free-memory-pct` setting is ignored.
 
 An example of how to enable the Smart memory estimation feature:
 
-```
+```shell
 xtrabackup --backup --estimate-memory=ON --target-dir=/data/backups/
 ```
 
-```
+```shell
 xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
 ```
 
@@ -347,7 +347,7 @@ xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
 
 Usage: `--export`
 
-Create files necessary for exporting tables. For more details, see [Restore individual tables](https://docs.percona.com/percona-xtrabackup/8.4/restore-individual-tables.html).
+Create files necessary for exporting tables. For more details, see [Restore individual tables](https://docs.percona.com/percona-xtrabackup/8.4/restore-individual-tables.md).
 
 ### extra-lsndir
 
@@ -525,11 +525,11 @@ Enabled by default to ensure that any DDL event does not corrupt the backup. Any
 
 The available values are the following:
 
-| Option               | Description                                                                                                                                                                                                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--lock-ddl=ON`      | The backup lock is enabled and is taken at the beginning of the backup.                                                                                                                                                                                                                                   |
-| `--lock-ddl=OFF`     | The backup lock is not taken.                                                                                                                                                                                                                                                                             |
-| `--lock-ddl=REDUCED` | The option value has been added in [Percona XtraBackup 8.4.0-2](https://docs.percona.com/percona-xtrabackup/8.4/release-notes/8.4.0-2.html) to reduce the time the instance remains under backup lock. The backup lock is taken after copying the `.ibd` files and before copying the `non-InnoDB` files. |
+| Option               | Description                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--lock-ddl=ON`      | The backup lock is enabled and is taken at the beginning of the backup.                                                                                                                                                                                                                                 |
+| `--lock-ddl=OFF`     | The backup lock is not taken.                                                                                                                                                                                                                                                                           |
+| `--lock-ddl=REDUCED` | The option value has been added in [Percona XtraBackup 8.4.0-2](https://docs.percona.com/percona-xtrabackup/8.4/release-notes/8.4.0-2.md) to reduce the time the instance remains under backup lock. The backup lock is taken after copying the `.ibd` files and before copying the `non-InnoDB` files. |
 
 With the `--lock-ddl=ON` option the backup process is as follows:
 
@@ -541,7 +541,7 @@ With the `--lock-ddl=ON` option the backup process is as follows:
 1. Stop the redo thread once it copies at least up to sync point.
 1. Release the backup lock on the server.
 
-If the backup lock is disabled with the [`--lock-ddl=OFF`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.html#lock-ddl) option, a backup continues while concurrent DDL operations are executed. These backups may be invalid and may fail at either the `backup` or the `--prepare` step.
+If the backup lock is disabled with the [`--lock-ddl=OFF`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.md#lock-ddl) option, a backup continues while concurrent DDL operations are executed. These backups may be invalid and may fail at either the `backup` or the `--prepare` step.
 
 Use a [safe-slave-backup](#safe-slave-backup) option to stop a SQL replica thread before copying the InnoDB files.
 
@@ -631,7 +631,7 @@ The default behavior runs a check that compares the source system version to the
 
 Adding the option overrides this check, and the backup proceeds, but there may be issues with the backup.
 
-See [Server Version and Backup Version Comparison](https://docs.percona.com/percona-xtrabackup/8.4/server-backup-version-comparison.html) for more information.
+See [Server Version and Backup Version Comparison](https://docs.percona.com/percona-xtrabackup/8.4/server-backup-version-comparison.md) for more information.
 
 ### no-version-check
 
@@ -666,7 +666,7 @@ Usage: `--page-tracking-merge-gap=auto|N`
 
 Introduced in Percona XtraBackup 8.4.0-7.
 
-Controls the largest gap between two changed pages that Percona XtraBackup reads in a single request during an incremental backup with page tracking. The option accepts `auto` or a page count from `0` to `65536`. A page count is measured in `innodb_page_size` pages. The default value is `auto`. With `auto`, you do not choose a page count. Percona XtraBackup measures the storage at the start of the backup and selects the gap. Omit the option, or set `--page-tracking-merge-gap=auto`. For details, see [Merge reads across gaps](https://docs.percona.com/percona-xtrabackup/8.4/page-tracking.html#merge-reads-across-gaps).
+Controls the largest gap between two changed pages that Percona XtraBackup reads in a single request during an incremental backup with page tracking. The option accepts `auto` or a page count from `0` to `65536`. A page count is measured in `innodb_page_size` pages. The default value is `auto`. With `auto`, you do not choose a page count. Percona XtraBackup measures the storage at the start of the backup and selects the gap. Omit the option, or set `--page-tracking-merge-gap=auto`. For details, see [Merge reads across gaps](https://docs.percona.com/percona-xtrabackup/8.4/page-tracking.md#merge-reads-across-gaps).
 
 ### parallel
 
@@ -676,7 +676,7 @@ The `--parallel` option specifies the number of threads to use to copy multiple 
 
 Before Percona XtraBackup 8.4.0-3, the `--parallel` option didn’t have any effect on the prepare phase.
 
-Starting with [Percona XtraBackup 8.4.0-3](https://docs.percona.com/percona-xtrabackup/8.4/release-notes/8.4.0-3.html), using `--parallel=X` has effect on the prepare phase. It will now use X threads to apply the changes from `.delta` files to the IBD files. This option processes multiple delta files simultaneously, improving storage performance and accelerating incremental backups, particularly with numerous InnoDB Data (IBD) files. The option remains effective even if IBD files are unchanged between backups and efficiently handles empty delta files.
+Starting with [Percona XtraBackup 8.4.0-3](https://docs.percona.com/percona-xtrabackup/8.4/release-notes/8.4.0-3.md), using `--parallel=X` has effect on the prepare phase. It will now use X threads to apply the changes from `.delta` files to the IBD files. This option processes multiple delta files simultaneously, improving storage performance and accelerating incremental backups, particularly with numerous InnoDB Data (IBD) files. The option remains effective even if IBD files are unchanged between backups and efficiently handles empty delta files.
 
 When using `--parallel` in the prepare phase, always specify a numeric value. The recommended minimum value is 4 (for example, `--parallel=4`).
 
@@ -706,7 +706,7 @@ Usage: `--prepare`
 
 Makes xtrabackup perform a recovery on a backup created with `--backup`, so that the backup data is ready to use.
 
-For details, see [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.html).
+For details, see [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.md).
 
 ### prepare-incremental-from-dir
 
@@ -936,7 +936,7 @@ If this option is specified, xtrabackup fails with an error when invalid paramet
 
 Usage: `--tables=name`
 
-A regular expression against which the full table name in the `databasename.tablename` format is matched. If the name matches, the table is backed up. See [Create a partial backup](https://docs.percona.com/percona-xtrabackup/8.4/create-partial-backup.html).
+A regular expression against which the full table name in the `databasename.tablename` format is matched. If the name matches, the table is backed up. See [Create a partial backup](https://docs.percona.com/percona-xtrabackup/8.4/create-partial-backup.md).
 
 ### tables-compatibility-check
 
@@ -1010,17 +1010,17 @@ If `--transition-key` does not have any value, xtrabackup will ask for it. The s
 
 Usage: `--use-free-memory-pct`
 
-This option lets you configure the [Smart memory estimation](https://docs.percona.com/percona-xtrabackup/8.4/smart-memory-estimation.html) feature. The option controls the amount of free memory that can be used to `--prepare` a backup. The default value is 0 (zero), which defines the option as disabled. For example, if you set `--use-free-memory-pct=50`, then 50% of the free memory is used to `prepare` a backup. The maximum allowed value is 100.
+This option lets you configure the [Smart memory estimation](https://docs.percona.com/percona-xtrabackup/8.4/smart-memory-estimation.md) feature. The option controls the amount of free memory that can be used to `--prepare` a backup. The default value is 0 (zero), which defines the option as disabled. For example, if you set `--use-free-memory-pct=50`, then 50% of the free memory is used to `prepare` a backup. The maximum allowed value is 100.
 
 This option works only if `--estimate-memory` option is enabled. If the `--estimate-memory` option is disabled, the `--use-free-memory-pct` setting is ignored.
 
 An example of how to enable the Smart memory estimation feature:
 
-```
+```shell
 xtrabackup --backup --estimate-memory=ON --target-dir=/data/backups/
 ```
 
-```
+```shell
 xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
 ```
 

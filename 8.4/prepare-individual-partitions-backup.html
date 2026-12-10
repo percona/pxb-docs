@@ -124,7 +124,7 @@
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/prepare-individual-partitions-backup.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/prepare-individual-partitions-backup.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/prepare-individual-partitions-backup.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6040,7 +6040,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 <h1 id="prepare-an-individual-partitions-backup">Prepare an individual partitions backup<a data-markdown-ignore class="headerlink" href="#prepare-an-individual-partitions-backup" title="Permanent link">&para;</a></h1>
 <p>To prepare partial backups, follow a procedure similar to restoring individual tables. Apply the logs and use the <code>--export</code> option:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--prepare<span class="w"> </span>--export<span class="w"> </span>--target-dir<span class="o">=</span>/mnt/backup/2012-08-28_10-29-09
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--prepare<span class="w"> </span>--export<span class="w"> </span>--target-dir<span class="o">=</span>/mnt/backup/2012-08-28_10-29-09
 </code></pre></div>
 <p>You may see warnings in the output about tables that do not exist. This happens
 because InnoDB-based engines stores its data dictionary inside the tablespace
@@ -6211,8 +6211,6 @@ files. During the prepare phase, xtrabackup removes entries for tables that were
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

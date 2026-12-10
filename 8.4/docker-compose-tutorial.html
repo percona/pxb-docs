@@ -124,7 +124,7 @@
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/docker-compose-tutorial.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/docker-compose-tutorial.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/docker-compose-tutorial.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6404,19 +6404,19 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Create the project directory and navigate to it:</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>pxb-tutorial<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>pxb-tutorial
+<div class="language-shell highlight"><pre><span></span><code>mkdir<span class="w"> </span>pxb-tutorial<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>pxb-tutorial
 </code></pre></div>
 <p>If the command executes successfully, the expected output is empty. You are now in the <code>pxb-tutorial</code> directory.</p>
 </li>
 <li>
 <p>Create the secrets directory:</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>secrets
+<div class="language-shell highlight"><pre><span></span><code>mkdir<span class="w"> </span>secrets
 </code></pre></div>
 <p>If the command executes successfully, the expected output is empty.</p>
 </li>
 <li>
 <p>Create the password file:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"YourSecurePassword123"</span><span class="w"> </span>&gt;<span class="w"> </span>secrets/db_root_pwd.txt
+<div class="language-shell highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"YourSecurePassword123"</span><span class="w"> </span>&gt;<span class="w"> </span>secrets/db_root_pwd.txt
 </code></pre></div>
 <p>If the command executes successfully, the expected output is empty.</p>
 <div class="admonition warning">
@@ -6426,11 +6426,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Verify the project structure:</p>
-<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>-la
+<div class="language-shell highlight"><pre><span></span><code>ls<span class="w"> </span>-la
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>total 0
+<div class="language-text no-copy highlight"><pre><span></span><code>total 0
 drwxr-xr-x  3 user  staff   96 Jun  4 10:00 .
 drwxr-xr-x  5 user  staff  160 Jun  4 10:00 ..
 drwxr-xr-x  3 user  staff   96 Jun  4 10:00 secrets
@@ -6443,7 +6443,7 @@ drwxr-xr-x  3 user  staff   96 Jun  4 10:00 secrets
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">AMD64 (Intel/AMD)</label><label for="__tabbed_1_2">ARM64 (Apple Silicon Macs)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Main Database Engine</span>
 <span class="w">  </span><span class="nt">psmysql</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-server:8.4</span>
@@ -6529,7 +6529,7 @@ drwxr-xr-x  3 user  staff   96 Jun  4 10:00 secrets
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Main Database Engine</span>
 <span class="w">  </span><span class="nt">psmysql</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-server:8.4-aarch64</span>
@@ -6656,11 +6656,11 @@ drwxr-xr-x  3 user  staff   96 Jun  4 10:00 secrets
 <ol>
 <li>
 <p>Start the primary database:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Running 3/3
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Running 3/3
  ✔ Network pxb-tutorial_default  Created
  ✔ Volume "pxb-tutorial_mysql_data"  Created
  ✔ Container psmysql  Started
@@ -6669,11 +6669,11 @@ drwxr-xr-x  3 user  staff   96 Jun  4 10:00 secrets
 </li>
 <li>
 <p>Wait for the database to initialize (about 30 seconds), then connect to it:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>psmysql<span class="w"> </span>mysql<span class="w"> </span>-uroot<span class="w"> </span>-p
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>psmysql<span class="w"> </span>mysql<span class="w"> </span>-uroot<span class="w"> </span>-p
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Enter password:
+<div class="language-text no-copy highlight"><pre><span></span><code>Enter password:
 Welcome to the MySQL monitor.  Commands end with ; or \g.
 Your MySQL connection id is 8
 Server version: 8.4.2-2 Percona Server (GPL), Release 2, Revision b575402d
@@ -6694,21 +6694,21 @@ mysql&gt;
 </li>
 <li>
 <p>Create a test database and table:</p>
-<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">mydb</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">mydb</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Query OK, 1 row affected (0.01 sec)
+<div class="language-text no-copy highlight"><pre><span></span><code>Query OK, 1 row affected (0.01 sec)
 </code></pre></div>
 </details>
-<div class="highlight"><pre><span></span><code><span class="n">USE</span><span class="w"> </span><span class="n">mydb</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="n">USE</span><span class="w"> </span><span class="n">mydb</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Database changed
+<div class="language-text no-copy highlight"><pre><span></span><code>Database changed
 </code></pre></div>
 </details>
-<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="p">(</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="p">(</span>
 <span class="w">    </span><span class="n">id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
 <span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
 <span class="w">    </span><span class="n">email</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
@@ -6717,28 +6717,28 @@ mysql&gt;
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Query OK, 0 rows affected (0.03 sec)
+<div class="language-text no-copy highlight"><pre><span></span><code>Query OK, 0 rows affected (0.03 sec)
 </code></pre></div>
 </details>
-<div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">country</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">country</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
 <span class="w">    </span><span class="p">(</span><span class="s1">'Erasmus Richardson'</span><span class="p">,</span><span class="w"> </span><span class="s1">'erasmus@example.com'</span><span class="p">,</span><span class="w"> </span><span class="s1">'England'</span><span class="p">),</span>
 <span class="w">    </span><span class="p">(</span><span class="s1">'Jenna French'</span><span class="p">,</span><span class="w"> </span><span class="s1">'jenna@example.com'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Canada'</span><span class="p">),</span>
 <span class="w">    </span><span class="p">(</span><span class="s1">'Alfred Dejesus'</span><span class="p">,</span><span class="w"> </span><span class="s1">'alfred@example.com'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Austria'</span><span class="p">);</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Query OK, 3 rows affected (0.01 sec)
+<div class="language-text no-copy highlight"><pre><span></span><code>Query OK, 3 rows affected (0.01 sec)
 Records: 3  Duplicates: 0  Warnings: 0
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Verify the data was inserted:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">employees</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">employees</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>+----+--------------------+---------------------+---------+
+<div class="language-text no-copy highlight"><pre><span></span><code>+----+--------------------+---------------------+---------+
 | id | name               | email               | country |
 +----+--------------------+---------------------+---------+
 |  1 | Erasmus Richardson | erasmus@example.com | England |
@@ -6751,11 +6751,11 @@ Records: 3  Duplicates: 0  Warnings: 0
 </li>
 <li>
 <p>Exit the MySQL client:</p>
-<div class="highlight"><pre><span></span><code><span class="n">exit</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="n">exit</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Bye
+<div class="language-text no-copy highlight"><pre><span></span><code>Bye
 </code></pre></div>
 </details>
 </li>
@@ -6765,11 +6765,11 @@ Records: 3  Duplicates: 0  Warnings: 0
 <ol>
 <li>
 <p>Run the backup task:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pxb-backup
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pxb-backup
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>xtrabackup version 8.4.0-2 based on MySQL server 8.4.2 Linux (x86_64)
+<div class="language-text no-copy highlight"><pre><span></span><code>xtrabackup version 8.4.0-2 based on MySQL server 8.4.2 Linux (x86_64)
 ...
 [Note] [MY-011825] [Xtrabackup] Executing LOCK TABLES FOR BACKUP
 ...
@@ -6797,23 +6797,23 @@ Records: 3  Duplicates: 0  Warnings: 0
 <ol>
 <li>
 <p>Start the validation container:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pxb-validate
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>pxb-validate
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Running 1/1
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Running 1/1
  ✔ Container pxb_validate  Started
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Check the container logs to ensure it initializes properly:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>pxb-validate
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>pxb-validate
 </code></pre></div>
 <p>Look for <code>ready for connections</code> in the output.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>pxb_validate  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 7
+<div class="language-text no-copy highlight"><pre><span></span><code>pxb_validate  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 7
 ...
 pxb_validate  | [System] [MY-011323] [Server] X Plugin ready for connections.
 pxb_validate  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections.
@@ -6822,12 +6822,12 @@ pxb_validate  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connec
 </li>
 <li>
 <p>Connect to the validation instance on port <code>3307</code> and verify your data:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>pxb_validate<span class="w"> </span>mysql<span class="w"> </span>-uroot<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT * FROM mydb.employees;"</span>
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>pxb_validate<span class="w"> </span>mysql<span class="w"> </span>-uroot<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT * FROM mydb.employees;"</span>
 </code></pre></div>
 <p>Enter the password (<code>YourSecurePassword123</code>) when prompted.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Enter password:
+<div class="language-text no-copy highlight"><pre><span></span><code>Enter password:
 +----+--------------------+---------------------+---------+
 | id | name               | email               | country |
 +----+--------------------+---------------------+---------+
@@ -6840,11 +6840,11 @@ pxb_validate  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connec
 </li>
 <li>
 <p>Stop the validation container when finished:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>pxb-validate
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>pxb-validate
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Stopping 1/1
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Stopping 1/1
  ✔ Container pxb_validate  Stopped
 </code></pre></div>
 </details>
@@ -6860,22 +6860,22 @@ pxb_validate  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connec
 <ol>
 <li>
 <p>Stop the primary database container:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Stopping 1/1
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Stopping 1/1
  ✔ Container psmysql  Stopped
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Wipe the production data directory (simulating drive failure or data corruption):</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span>root<span class="w"> </span>psmysql<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"rm -rf /var/lib/mysql/*"</span>
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span>root<span class="w"> </span>psmysql<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"rm -rf /var/lib/mysql/*"</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Creating 1/0
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Creating 1/0
  ✔ Container pxb-tutorial-psmysql-run-xxxxx  Created
 [+] Running 1/0
  ✔ Container pxb-tutorial-psmysql-run-xxxxx  Started
@@ -6886,19 +6886,19 @@ pxb_validate  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connec
 <li>
 <p>Verify the database cannot start (optional):</p>
 <p>If you attempt to start the database now, it will fail because its data files are missing:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Running 1/1
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Running 1/1
  ✔ Container psmysql  Started
 </code></pre></div>
 </details>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>psmysql  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 1
+<div class="language-text no-copy highlight"><pre><span></span><code>psmysql  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 1
 psmysql  | [System] [MY-013576] [InnoDB] InnoDB initialization has started.
 psmysql  | [ERROR] [MY-012224] [InnoDB] Tablespace open failed for '"./ibdata1"'
 psmysql  | [ERROR] [MY-012930] [InnoDB] Plugin initialization aborted with error: Generic error.
@@ -6916,22 +6916,22 @@ psmysql  | [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (my
 <ol>
 <li>
 <p>Stop the primary database if the container is running:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Stopping 1/1
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Stopping 1/1
  ✔ Container psmysql  Stopped
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Run the restore task:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pxb-restore
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>pxb-restore
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>==&gt; Clearing current database directory...
+<div class="language-text no-copy highlight"><pre><span></span><code>==&gt; Clearing current database directory...
 ==&gt; Restoring physical data files from backupvol...
 xtrabackup version 8.4.0-2 based on MySQL server 8.4.2 Linux (x86_64)
 ...
@@ -6952,22 +6952,22 @@ xtrabackup version 8.4.0-2 based on MySQL server 8.4.2 Linux (x86_64)
 <ol>
 <li>
 <p>Start the primary database:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Running 1/1
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Running 1/1
  ✔ Container psmysql  Started
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Check the logs to ensure it starts successfully:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>psmysql
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>psmysql
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>psmysql  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 1
+<div class="language-text no-copy highlight"><pre><span></span><code>psmysql  | [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.2-2) starting as process 1
 psmysql  | [System] [MY-013576] [InnoDB] InnoDB initialization has started.
 psmysql  | [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
 psmysql  | [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060
@@ -6978,12 +6978,12 @@ psmysql  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections
 </li>
 <li>
 <p>Connect and verify your data is restored:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>psmysql<span class="w"> </span>mysql<span class="w"> </span>-uroot<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT * FROM mydb.employees;"</span>
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>psmysql<span class="w"> </span>mysql<span class="w"> </span>-uroot<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT * FROM mydb.employees;"</span>
 </code></pre></div>
 <p>Enter the password (<code>YourSecurePassword123</code>) when prompted.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Enter password:
+<div class="language-text no-copy highlight"><pre><span></span><code>Enter password:
 +----+--------------------+---------------------+---------+
 | id | name               | email               | country |
 +----+--------------------+---------------------+---------+
@@ -7025,18 +7025,18 @@ psmysql  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections
 </tbody>
 </table>
 <p>If you skip the <code>chown -R mysql:mysql /var/lib/mysql</code> step, MySQL fails to start with permission errors similar to:</p>
-<div class="no-copy highlight"><pre><span></span><code>[ERROR] [MY-010187] [Server] Could not open file '/var/lib/mysql/ibdata1' for reading: Permission denied
+<div class="language-text no-copy highlight"><pre><span></span><code>[ERROR] [MY-010187] [Server] Could not open file '/var/lib/mysql/ibdata1' for reading: Permission denied
 </code></pre></div>
 <h2 id="clean-up">Clean up<a data-markdown-ignore class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
 <p class="power-number">To remove all containers, volumes, and resources created by this tutorial:</p>
 <ol>
 <li>
 <p>Remove Docker containers and volumes:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+<div class="language-shell highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[+] Running 5/5
+<div class="language-text no-copy highlight"><pre><span></span><code>[+] Running 5/5
  ✔ Container pxb_validate  Removed
  ✔ Container psmysql       Removed
  ✔ Volume pxb-tutorial_mysql_data  Removed
@@ -7047,13 +7047,13 @@ psmysql  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections
 </li>
 <li>
 <p>Remove the secrets directory:</p>
-<div class="highlight"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>secrets/
+<div class="language-shell highlight"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>secrets/
 </code></pre></div>
 <p>If the command executes successfully, the expected output is empty.</p>
 </li>
 <li>
 <p>Optionally, remove the project directory:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>..<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>pxb-tutorial/
+<div class="language-shell highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>..<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>pxb-tutorial/
 </code></pre></div>
 <p>If the command executes successfully, the expected output is empty.</p>
 </li>
@@ -7233,8 +7233,6 @@ psmysql  | [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

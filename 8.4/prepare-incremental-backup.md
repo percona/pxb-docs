@@ -8,7 +8,7 @@ An incremental backup contains the changes made after its base backup. When you 
 
 For example, you could have the following backups:
 
-```
+```text
 /data/backups/base
 /data/backups/inc1
 /data/backups/inc2
@@ -16,7 +16,7 @@ For example, you could have the following backups:
 
 These backups form the following chain:
 
-```
+```text
 base → inc1 → inc2
 ```
 
@@ -46,13 +46,13 @@ Prepare an incremental backup chain in the following order:
 
 ## Version changes
 
-Percona XtraBackup 8.4.0-8 renames the `--incremental-dir` option to [`--prepare-incremental-from-dir`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.html#prepare-incremental-from-dir). Percona XtraBackup still accepts `--incremental-dir` but prints a deprecation warning. A future release will remove `--incremental-dir`, so update your scripts to use `--prepare-incremental-from-dir`. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
+Percona XtraBackup 8.4.0-8 renames the `--incremental-dir` option to [`--prepare-incremental-from-dir`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.md#prepare-incremental-from-dir). Percona XtraBackup still accepts `--incremental-dir` but prints a deprecation warning. A future release will remove `--incremental-dir`, so update your scripts to use `--prepare-incremental-from-dir`. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
 
 ## Prepare the full backup
 
 Start by preparing the full backup with `--apply-log-only` to prevent the rollback phase:
 
-```
+```shell
 xtrabackup --prepare --apply-log-only --target-dir=/data/backups/base
 ```
 
@@ -62,7 +62,7 @@ The output should end with text similar to the following:
 
 Expected output
 
-```
+```text
 ...
 2026-10-13T17:14:53.677847-00:00 0 [Note] [MY-012980] [InnoDB] Shutdown completed; log sequence number 36483326
 2026-10-13T17:14:53.687033-00:00 0 [Note] [MY-011825] [Xtrabackup] completed OK!
@@ -78,7 +78,7 @@ Apply incremental backups to the prepared full backup in the same order in which
 
 For the example chain, apply `inc1` first and `inc2` last:
 
-```
+```text
 base → inc1 → inc2
 ```
 
@@ -90,14 +90,14 @@ Apply the first incremental backup to the full backup:
 
 **Percona XtraBackup 8.4.0-8 and later**
 
-```
+```shell
 xtrabackup --prepare --apply-log-only --target-dir=/data/backups/base \
 --prepare-incremental-from-dir=/data/backups/inc1
 ```
 
 **Before Percona XtraBackup 8.4.0-8**
 
-```
+```shell
 xtrabackup --prepare --apply-log-only --target-dir=/data/backups/base \
 --incremental-dir=/data/backups/inc1
 ```
@@ -114,7 +114,7 @@ You should see output similar to the following:
 
 Expected output
 
-```
+```text
 2026-10-13T17:14:55.375776-00:00 0 [Note] [MY-011825] [Xtrabackup] incremental backup from 36483306 is enabled.
 2026-10-13T17:14:55.376077-00:00 0 [Note] [MY-011825] [Xtrabackup] cd to /data/backups/base/
 2026-10-13T17:14:55.376794-00:00 0 [Note] [MY-011825] [Xtrabackup] This target seems to be already prepared with --apply-log-only.
@@ -138,14 +138,14 @@ In this example, `inc2` is the final incremental backup. Apply it without `--app
 
 **Percona XtraBackup 8.4.0-8 and later**
 
-```
+```shell
 xtrabackup --prepare --target-dir=/data/backups/base \
 --prepare-incremental-from-dir=/data/backups/inc2
 ```
 
 **Before Percona XtraBackup 8.4.0-8**
 
-```
+```shell
 xtrabackup --prepare --target-dir=/data/backups/base \
 --incremental-dir=/data/backups/inc2
 ```
@@ -162,7 +162,7 @@ If your backup chain contains more incremental backups, apply them in order. Use
 
 For example:
 
-```
+```text
 base    → --apply-log-only
 inc1    → --apply-log-only
 inc2    → --apply-log-only
@@ -187,14 +187,14 @@ To apply an intermediate incremental backup with four worker threads, run:
 
 **Percona XtraBackup 8.4.0-8 and later**
 
-```
+```shell
 xtrabackup --prepare --parallel=4 --apply-log-only --target-dir=/data/backups/base \
 --prepare-incremental-from-dir=/data/backups/inc1
 ```
 
 **Before Percona XtraBackup 8.4.0-8**
 
-```
+```shell
 xtrabackup --prepare --parallel=4 --apply-log-only --target-dir=/data/backups/base \
 --incremental-dir=/data/backups/inc1
 ```
@@ -203,18 +203,18 @@ You can also use `--parallel` when applying the final incremental backup. Omit `
 
 **Percona XtraBackup 8.4.0-8 and later**
 
-```
+```shell
 xtrabackup --prepare --parallel=4 --target-dir=/data/backups/base \
 --prepare-incremental-from-dir=/data/backups/inc2
 ```
 
 **Before Percona XtraBackup 8.4.0-8**
 
-```
+```shell
 xtrabackup --prepare --parallel=4 --target-dir=/data/backups/base \
 --incremental-dir=/data/backups/inc2
 ```
 
 ## Next step
 
-[Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.html)
+[Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md)

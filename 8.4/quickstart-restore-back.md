@@ -18,7 +18,7 @@ This tutorial covers the following tasks:
 Complete the following quickstart steps before starting this tutorial:
 
 - [Start Percona Server in a Docker container](https://docs.percona.com/percona-server/8.4/quickstart-docker.html) - Creates the `psmysql` container with the `mydb` database
-- [Take a backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.html) - Creates the `backupvol` volume containing your prepared backup
+- [Take a backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.md) - Creates the `backupvol` volume containing your prepared backup
 
 ### Understanding host terminal vs container
 
@@ -37,30 +37,30 @@ Before proceeding, verify the backup volume exists.
 
 If you are still in the MySQL client from the previous tutorial, exit to return to your host terminal:
 
-```
+```sql
 exit
 ```
 
 Expected output
 
-```
+```text
 Bye
 ```
 
 Run the following command on your host terminal to verify the backup volume:
 
-```
+```shell
 docker volume ls
 ```
 
 Expected output
 
-```
+```text
 DRIVER    VOLUME NAME
 local     backupvol
 ```
 
-Confirm `backupvol` appears in the list. If the volume does not exist, complete the [Take a backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.html) tutorial first.
+Confirm `backupvol` appears in the list. If the volume does not exist, complete the [Take a backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.md) tutorial first.
 
 ## Restore process overview
 
@@ -72,7 +72,7 @@ Restoring a physical backup requires copying the backup files to a MySQL data di
 1. Copy the backup files - The `xtrabackup --copy-back` command transfers the files
 1. Fix file permissions - Restored files have `root` ownership, but MySQL runs as the `mysql` user
 
-For more information about the restore process, see [Restore full, incremental, and compressed backups](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.html).
+For more information about the restore process, see [Restore full, incremental, and compressed backups](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md).
 
 ## Step 1: Create a restore target container
 
@@ -80,13 +80,13 @@ Create a second Percona Server container named `ps-restore-target` as the restor
 
 1. Create a Docker volume for the restore target:
 
-   ```
+   ```shell
    docker volume create restore_data
    ```
 
    Expected output
 
-   ```
+   ```text
    restore_data
    ```
 
@@ -96,19 +96,19 @@ Create a second Percona Server container named `ps-restore-target` as the restor
 
    **AMD64 (Intel/AMD)**
 
-   ```
+   ```shell
    docker run -d -p 3307:3306 --name ps-restore-target -e MYSQL_ROOT_PASSWORD=secret -v restore_data:/var/lib/mysql percona/percona-server:8.4
    ```
 
    **ARM64 (Apple Silicon Macs)**
 
-   ```
+   ```shell
    docker run -d -p 3307:3306 --name ps-restore-target -e MYSQL_ROOT_PASSWORD=secret -v restore_data:/var/lib/mysql percona/percona-server:8.4-aarch64
    ```
 
    Expected output
 
-   ```
+   ```text
    4501d5524461b4483d414bd218d49ed4f47599add7d7fb81e157951a7a52f3d1
    ```
 
@@ -124,13 +124,13 @@ Create a second Percona Server container named `ps-restore-target` as the restor
 
 1. Wait 30 seconds for container initialization, then verify the container status:
 
-   ```
+   ```shell
    docker ps --filter name=ps-restore-target
    ```
 
    Expected output
 
-   ```
+   ```text
    CONTAINER ID   IMAGE                       COMMAND                  CREATED          STATUS          PORTS                               NAMES
    4501d552446    percona/percona-server:8.4  "/docker-entrypoint.…"   30 seconds ago   Up 29 seconds   33060/tcp, 0.0.0.0:3307->3306/tcp   ps-restore-target
    ```
@@ -141,13 +141,13 @@ Stop the database and clear the data directory before restoring. The `xtrabackup
 
 1. Stop the restore target container:
 
-   ```
+   ```shell
    docker stop ps-restore-target
    ```
 
    Expected output
 
-   ```
+   ```text
    ps-restore-target
    ```
 
@@ -161,13 +161,13 @@ Stop the database and clear the data directory before restoring. The `xtrabackup
 
    **AMD64 (Intel/AMD)**
 
-   ```
+   ```shell
    docker run --volumes-from ps-restore-target -v backupvol:/backup_84 -it --rm --user root percona/percona-xtrabackup:8.4 /bin/bash -c "rm -rf /var/lib/mysql/*"
    ```
 
    **ARM64 (Apple Silicon Macs)**
 
-   ```
+   ```shell
    docker run --volumes-from ps-restore-target -v backupvol:/backup_84 -it --rm --user root percona/percona-xtrabackup:8.4-aarch64 /bin/bash -c "rm -rf /var/lib/mysql/*"
    ```
 
@@ -187,19 +187,19 @@ Copy the backup files from `backupvol` to the restore target data directory.
 
    **AMD64 (Intel/AMD)**
 
-   ```
+   ```shell
    docker run --volumes-from ps-restore-target -v backupvol:/backup_84 -it --rm --user root percona/percona-xtrabackup:8.4 /bin/bash -c "xtrabackup --copy-back --datadir=/var/lib/mysql/ --target-dir=/backup_84"
    ```
 
    **ARM64 (Apple Silicon Macs)**
 
-   ```
+   ```shell
    docker run --volumes-from ps-restore-target -v backupvol:/backup_84 -it --rm --user root percona/percona-xtrabackup:8.4-aarch64 /bin/bash -c "xtrabackup --copy-back --datadir=/var/lib/mysql/ --target-dir=/backup_84"
    ```
 
    Expected output
 
-   ```
+   ```text
    2024-10-07T14:08:59.127166-00:00 0 [Note] [MY-011825] [Xtrabackup] recognized server arguments: --datadir=/var/lib/mysql/
    2024-10-07T14:08:59.128951-00:00 0 [Note] [MY-011825] [Xtrabackup] recognized client arguments: --copy-back=1 --target-dir=/backup_84
    xtrabackup version 8.4.0-8 based on MySQL server 8.4.0 Linux (x86_64) (revision id: 4093cfd8)
@@ -219,7 +219,7 @@ Copy the backup files from `backupvol` to the restore target data directory.
    | `--datadir`    | Specifies the destination directory for restored files                             |
    | `--target-dir` | Specifies the source directory containing the prepared backup                      |
 
-   For a complete list of options, see [xtrabackup option reference](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.html).
+   For a complete list of options, see [xtrabackup option reference](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.md).
 
 ## Step 4: Fix file permissions
 
@@ -229,13 +229,13 @@ The restored files have `root` ownership because the restore command ran as root
 
    **AMD64 (Intel/AMD)**
 
-   ```
+   ```shell
    docker run --volumes-from ps-restore-target -v backupvol:/backup_84 -it --rm --user root percona/percona-xtrabackup:8.4 /bin/bash -c "chown -R mysql:mysql /var/lib/mysql/"
    ```
 
    **ARM64 (Apple Silicon Macs)**
 
-   ```
+   ```shell
    docker run --volumes-from ps-restore-target -v backupvol:/backup_84 -it --rm --user root percona/percona-xtrabackup:8.4-aarch64 /bin/bash -c "chown -R mysql:mysql /var/lib/mysql/"
    ```
 
@@ -245,33 +245,33 @@ The restored files have `root` ownership because the restore command ran as root
 
    Skipping the `chown` command causes MySQL to fail with permission errors:
 
-   ```
+   ```text
    [ERROR] [MY-010187] [Server] Could not open file '/var/lib/mysql/ibdata1' for reading: Permission denied
    ```
 
-   For more information about file permissions, see [Permissions](https://docs.percona.com/percona-xtrabackup/8.4/permissions.html).
+   For more information about file permissions, see [Permissions](https://docs.percona.com/percona-xtrabackup/8.4/permissions.md).
 
 1. Start the restore target container:
 
-   ```
+   ```shell
    docker start ps-restore-target
    ```
 
    Expected output
 
-   ```
+   ```text
    ps-restore-target
    ```
 
 1. Check the container logs to verify MySQL started:
 
-   ```
+   ```shell
    docker logs ps-restore-target 2>&1 | tail -5
    ```
 
    Expected output
 
-   ```
+   ```text
    2024-10-07T14:10:15.123456Z 0 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
    2024-10-07T14:10:15.234567Z 0 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
    2024-10-07T14:10:15.345678Z 0 [System] [MY-011323] [Server] X Plugin ready for connections.
@@ -286,13 +286,13 @@ Connect to the restored database and verify data integrity.
 
 1. Connect to the restored database:
 
-   ```
+   ```shell
    docker exec -it ps-restore-target mysql -uroot -p
    ```
 
    Expected output
 
-   ```
+   ```text
    Enter password:
    Welcome to the MySQL monitor.  Commands end with ; or \g.
    Your MySQL connection id is 10
@@ -314,13 +314,13 @@ Connect to the restored database and verify data integrity.
 
 1. Verify the `mydb` database exists:
 
-   ```
+   ```sql
    SHOW DATABASES;
    ```
 
    Expected output
 
-   ```
+   ```text
    +--------------------+
    | Database           |
    +--------------------+
@@ -335,13 +335,13 @@ Connect to the restored database and verify data integrity.
 
 1. Query the `employees` table data:
 
-   ```
+   ```sql
    SELECT * FROM mydb.employees;
    ```
 
    Expected output
 
-   ```
+   ```text
    +----+--------------------+-----------------------------------+-------------+
    | id | name               | email                             | country     |
    +----+--------------------+-----------------------------------+-------------+
@@ -363,13 +363,13 @@ Connect to the restored database and verify data integrity.
 
 1. Exit the MySQL client:
 
-   ```
+   ```sql
    exit
    ```
 
    Expected output
 
-   ```
+   ```text
    Bye
    ```
 
@@ -385,4 +385,4 @@ This tutorial covered the following completed tasks:
 
 ## Next steps
 
-[Clean up](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-exit.html)
+[Clean up](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-exit.md)

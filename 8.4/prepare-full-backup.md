@@ -6,7 +6,7 @@
 
 Quick syntax for preparing a full backup:
 
-```
+```bash
 xtrabackup --prepare --target-dir=<path> [--apply-log-only] [--parallel=<N>]
 ```
 
@@ -19,19 +19,19 @@ xtrabackup --prepare --target-dir=<path> [--apply-log-only] [--parallel=<N>]
 
 Example (full backup, then restore):
 
-```
+```bash
 xtrabackup --prepare --target-dir=/data/backups/
 ```
 
 Example (base for incremental backups):
 
-```
+```bash
 xtrabackup --prepare --apply-log-only --target-dir=/data/backups/
 ```
 
 ______________________________________________________________________
 
-After creating a backup with the `--backup` option, you need to prepare the backup and then [restore](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.html) it. Data files are not point-in-time consistent until they are prepared, because they were copied at different times as the program ran, and they might have been changed while this was happening.
+After creating a backup with the `--backup` option, you need to prepare the backup and then [restore](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md) it. Data files are not point-in-time consistent until they are prepared, because they were copied at different times as the program ran, and they might have been changed while this was happening.
 
 If you try to start InnoDB with these data files, it will detect corruption and stop working to avoid running on damaged data. The `--prepare` step makes the files perfectly consistent at a single instant in time, so you can run InnoDB on them.
 
@@ -43,7 +43,7 @@ During the prepare operation, xtrabackup boots up a kind of modified embedded In
 
 The prepare step uses this “embedded InnoDB” to perform crash recovery on the copied data files, using the copied log file. The `prepare` step is very simple to use: you simply run xtrabackup with the `--prepare` option and tell it which directory to prepare, for example, to prepare the previously taken backup run:
 
-```
+```shell
 xtrabackup --prepare --target-dir=/data/backups/
 ```
 
@@ -51,7 +51,7 @@ When this finishes, you should see an `InnoDB shutdown` with a message such as t
 
 Expected output
 
-```
+```text
 ...
 2026-10-13T17:14:25.137625-00:00 0 [Note] [MY-012980] [InnoDB] Shutdown completed; log sequence number 36479510
 2026-10-13T17:14:25.144514-00:00 0 [Note] [MY-011825] [Xtrabackup] completed OK!
@@ -61,7 +61,7 @@ All following prepares will not change the already prepared data files, you’ll
 
 Expected output
 
-```
+```text
 xtrabackup: This target seems to be already prepared.
 xtrabackup: notice: xtrabackup_logfile was already used to '--prepare'.
 ```
@@ -74,4 +74,4 @@ If you intend the backup to be the basis for further incremental backups, you sh
 
 ## Next step
 
-[Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.html)
+[Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md)

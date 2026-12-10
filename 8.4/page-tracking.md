@@ -10,7 +10,7 @@ Run the following commands as root or use the `sudo` command.
 
 ## Version changes
 
-Percona XtraBackup 8.4.0-8 renames the `--incremental-basedir` option to [`--backup-incremental-base`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.html#backup-incremental-base). Percona XtraBackup still accepts `--incremental-basedir`. Percona XtraBackup prints a deprecation warning when you use it. A future release removes `--incremental-basedir`, so update your scripts to use `--backup-incremental-base`.
+Percona XtraBackup 8.4.0-8 renames the `--incremental-basedir` option to [`--backup-incremental-base`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.md#backup-incremental-base). Percona XtraBackup still accepts `--incremental-basedir`. Percona XtraBackup prints a deprecation warning when you use it. A future release removes `--incremental-basedir`, so update your scripts to use `--backup-incremental-base`.
 
 If you pass both options in the same command, Percona XtraBackup reports an error. Percona XtraBackup does not start the backup.
 
@@ -20,13 +20,13 @@ To use page tracking, do the following:
 
 1. Install the `mysqlbackup` component and enable it on the server:
 
-   ```
+   ```sql
    INSTALL COMPONENT "file://component_mysqlbackup";
    ```
 
 1. Check whether the `mysqlbackup` component is installed successfully:
 
-   ```
+   ```sql
    SELECT COUNT(1) FROM mysql.component
    WHERE component_urn='file://component_mysqlbackup';
    ```
@@ -35,7 +35,7 @@ To use page tracking, do the following:
 
 After the `mysqlbackup` component is active on the server, start page tracking with the following statement:
 
-```
+```sql
 SELECT mysqlbackup_page_track_set(true);
 ```
 
@@ -43,7 +43,7 @@ Start page tracking before you take the first backup. This avoids a delay in the
 
 Expected output
 
-```
+```text
 xtrabackup: pagetracking: Sleeping for 1 second, waiting for checkpoint lsn 17852922 /
 to reach to page tracking start lsn 21353759
 ```
@@ -54,7 +54,7 @@ Early activation ensures that the page tracking log sequence number (LSN) is hig
 
 Check the LSN where page tracking starts to track changed pages with the following statement:
 
-```
+```sql
 SELECT mysqlbackup_page_track_get_start_lsn();
 ```
 
@@ -75,7 +75,7 @@ The following examples create full and incremental backups with the `--page-trac
 
 **Full backup**
 
-```
+```shell
 xtrabackup --backup --target-dir=$FULL_BACK --page-tracking
 ```
 
@@ -83,14 +83,14 @@ xtrabackup --backup --target-dir=$FULL_BACK --page-tracking
 
 **8.4.0-8 and later**
 
-```
+```shell
 xtrabackup --backup --target-dir=$INC_BACKUP \
 --backup-incremental-base=$FULL_BACKUP --page-tracking
 ```
 
 **Earlier than 8.4.0-8**
 
-```
+```shell
 xtrabackup --backup --target-dir=$INC_BACKUP \
 --incremental-basedir=$FULL_BACKUP --page-tracking
 ```
@@ -109,7 +109,7 @@ Thousands of small reads take far longer than a few large reads. An incremental 
 
 ### Merge reads across gaps
 
-Starting with Percona XtraBackup 8.4.0-7, the [`--page-tracking-merge-gap`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.html#page-tracking-merge-gap) option lets Percona XtraBackup merge reads.
+Starting with Percona XtraBackup 8.4.0-7, the [`--page-tracking-merge-gap`](https://docs.percona.com/percona-xtrabackup/8.4/xtrabackup-option-reference.md#page-tracking-merge-gap) option lets Percona XtraBackup merge reads.
 
 When two changed pages are close, a read across the unchanged pages between them costs less than another read. Percona XtraBackup merges these reads automatically. Percona XtraBackup discards the extra pages when it writes the delta. The backup contents and size stay the same. Only the read pattern changes.
 
@@ -127,7 +127,7 @@ To set a fixed gap, add the option to the incremental backup command:
 
 **8.4.0-8 and later**
 
-```
+```shell
 xtrabackup --backup --target-dir=/data/inc1 \
   --backup-incremental-base=/data/full \
   --page-tracking --page-tracking-merge-gap=8
@@ -135,7 +135,7 @@ xtrabackup --backup --target-dir=/data/inc1 \
 
 **Earlier than 8.4.0-8**
 
-```
+```shell
 xtrabackup --backup --target-dir=/data/inc1 \
   --incremental-basedir=/data/full \
   --page-tracking --page-tracking-merge-gap=8
@@ -160,7 +160,7 @@ If the typical gap in a table costs too much to merge, the backup log reports th
 
 To stop page tracking, run the following statement:
 
-```
+```sql
 SELECT mysqlbackup_page_track_set(false);
 ```
 
@@ -170,7 +170,7 @@ Page tracking creates a file in the `datadir` of the server to collect data abou
 
 Create a full backup after you purge the page tracking data. To purge the page tracking data, run the following statements:
 
-```
+```sql
 SELECT mysqlbackup_page_track_set(false);
 SELECT mysqlbackup_page_track_purge_up_to(9223372036854775807);
 /* Specify the LSN up to which you want to purge page tracking data.
@@ -183,6 +183,6 @@ SELECT mysqlbackup_page_track_set(true);
 
 To uninstall the `mysqlbackup` component, run the following statement:
 
-```
+```sql
 UNINSTALL COMPONENT "file://component_mysqlbackup";
 ```

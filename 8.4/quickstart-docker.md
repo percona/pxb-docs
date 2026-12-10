@@ -24,7 +24,7 @@ Complete the following steps before starting this tutorial:
 
 Percona XtraBackup runs in a separate Docker container and connects to the Percona Server for MySQL container. This connection allows the backup tool to access the database files for backup and restore operations.
 
-For more information about how Percona XtraBackup works, see [How Percona XtraBackup works](https://docs.percona.com/percona-xtrabackup/8.4/how-xtrabackup-works.html).
+For more information about how Percona XtraBackup works, see [How Percona XtraBackup works](https://docs.percona.com/percona-xtrabackup/8.4/how-xtrabackup-works.md).
 
 ## Step 1: Create a backup volume
 
@@ -36,13 +36,13 @@ Docker volumes provide persistent storage that remains accessible across contain
 
 Create the backup volume with the following command:
 
-```
+```shell
 docker volume create backupvol
 ```
 
 Expected output
 
-```
+```text
 backupvol
 ```
 
@@ -69,19 +69,19 @@ Select the command for your system architecture:
 
 **AMD64 (Intel/AMD)**
 
-```
+```shell
 docker run --name pxb --volumes-from psmysql -v backupvol:/backup_84 -it --user root percona/percona-xtrabackup:8.4 /bin/bash -c "xtrabackup --backup --datadir=/var/lib/mysql/ --target-dir=/backup_84 --user=root --password; xtrabackup --prepare --target-dir=/backup_84"
 ```
 
 **ARM64 (Apple Silicon Macs)**
 
-```
+```shell
 docker run --name pxb --volumes-from psmysql -v backupvol:/backup_84 -it --user root percona/percona-xtrabackup:8.4-aarch64 /bin/bash -c "xtrabackup --backup --datadir=/var/lib/mysql/ --target-dir=/backup_84 --user=root --password; xtrabackup --prepare --target-dir=/backup_84"
 ```
 
 Enter the password `secret` when prompted:
 
-```
+```text
 2024-10-07T13:55:47.640100-00:00 0 [Note] [MY-011825] [Xtrabackup] recognized server arguments: --datadir=/var/lib/mysql/
 2024-10-07T13:55:47.641887-00:00 0 [Note] [MY-011825] [Xtrabackup] recognized client arguments: --backup=1 --target-dir=/backup_84 --user=root --password
 Enter password:
@@ -89,7 +89,7 @@ Enter password:
 
 Expected output
 
-```
+```text
 xtrabackup version 8.4.0-8 based on MySQL server 8.4.0 Linux (x86_64) (revision id: 4093cfd8)
 2024-10-07T13:55:51.256080-00:00 0 [Note] [MY-011825] [Xtrabackup] Connecting to MySQL server host: localhost, user: root, password: set, port: not set, socket: not set
 2024-10-07T13:55:51.270222-00:00 0 [Note] [MY-011825] [Xtrabackup] Using server version 8.4.0-1
@@ -105,7 +105,7 @@ The command executes two xtrabackup operations:
 - `xtrabackup --backup` - Copies data files from `/var/lib/mysql/` to `/backup_84`
 - `xtrabackup --prepare` - Applies transaction logs to make the backup consistent
 
-For more information about the backup and prepare process, see [Create a full backup](https://docs.percona.com/percona-xtrabackup/8.4/create-full-backup.html) and [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.html).
+For more information about the backup and prepare process, see [Create a full backup](https://docs.percona.com/percona-xtrabackup/8.4/create-full-backup.md) and [Prepare a full backup](https://docs.percona.com/percona-xtrabackup/8.4/prepare-full-backup.md).
 
 Password visibility
 
@@ -115,13 +115,13 @@ Specifying the password directly with `--password=secret` exposes the password i
 
 Check the backup container logs to confirm the backup completed:
 
-```
+```shell
 docker container logs pxb
 ```
 
 Expected output
 
-```
+```text
 ...
 2024-10-07T13:55:55.550829-00:00 0 [Note] [MY-011825] [Xtrabackup] completed OK!
 ```
@@ -141,4 +141,4 @@ The backup stored in `backupvol` is ready for restoration.
 
 ## Next steps
 
-[Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-restore-back.html)
+[Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-restore-back.md)

@@ -126,7 +126,7 @@ starting/stopping services and installing software.">
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/permissions.md"></head>
   
   
     
@@ -136,7 +136,7 @@ starting/stopping services and installing software.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/permissions.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/permissions.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -5980,12 +5980,12 @@ different kinds of actions on the database server.</p>
 <p>There are many ways for checking the permission on a file or directory. For
 example, <code>ls -ls /path/to/file</code> or <code>stat /path/to/file | grep Access</code> will
 do the job:</p>
-<p><div class="highlight"><pre><span></span><code>stat<span class="w"> </span>/etc/mysql<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Access
+<p><div class="language-shell highlight"><pre><span></span><code>stat<span class="w"> </span>/etc/mysql<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Access
 </code></pre></div>
 The result could look like this:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Access: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)
+<div class="language-text no-copy highlight"><pre><span></span><code>Access: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)
 Access: 2011-05-12 21:19:07.129850437 -0300
 $ ls -ld /etc/mysql/my.cnf
 -rw-r--r-- 1 root root 4703 Apr  5 06:26 /etc/mysql/my.cnf
@@ -5994,12 +5994,12 @@ $ ls -ld /etc/mysql/my.cnf
 <p>As in this example, <code>my.cnf</code> is owned by <code>root</code> and not writable for anyone
 else. Assuming that you do not have <code>root</code>‘s password, you can check what
 permissions you have on these types of files with <code>sudo -l</code>:</p>
-<p><div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>-l
+<p><div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>-l
 </code></pre></div>
 The results could look like this:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Password:
+<div class="language-text no-copy highlight"><pre><span></span><code>Password:
 You may run the following commands on this host:
 (root) /usr/bin/
 (root) NOPASSWD: /etc/init.d/mysqld
@@ -6181,8 +6181,6 @@ access. You should check them in that case.</p>
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

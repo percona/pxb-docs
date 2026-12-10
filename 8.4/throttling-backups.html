@@ -124,7 +124,7 @@
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/throttling-backups.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/throttling-backups.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/throttling-backups.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6210,7 +6210,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>Use the following tools to observe disk utilization and validate your throttle settings.</p>
 <h3 id="iostat-sysstat">iostat (sysstat)<a data-markdown-ignore class="headerlink" href="#iostat-sysstat" title="Permanent link">&para;</a></h3>
 <p>Use:</p>
-<div class="highlight"><pre><span></span><code>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span>
+<div class="language-bash highlight"><pre><span></span><code>iostat<span class="w"> </span>-xz<span class="w"> </span><span class="m">1</span>
 </code></pre></div>
 <p>Key metrics:</p>
 <ul>
@@ -6230,7 +6230,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p class="admonition-title">Note</p>
 <p><code>pidstat</code> requires root privileges (or appropriate capabilities) to display system-wide I/O activity. Without this, output may be incomplete.</p>
 </div>
-<div class="highlight"><pre><span></span><code>pidstat<span class="w"> </span>-d<span class="w"> </span><span class="m">1</span>
+<div class="language-bash highlight"><pre><span></span><code>pidstat<span class="w"> </span>-d<span class="w"> </span><span class="m">1</span>
 </code></pre></div>
 <p>Key notes:</p>
 <ul>
@@ -6249,7 +6249,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </ul>
 <h3 id="pv-pipe-viewer">pv (Pipe Viewer)<a data-markdown-ignore class="headerlink" href="#pv-pipe-viewer" title="Permanent link">&para;</a></h3>
 <p>For streaming backups, <code>pv</code> can display real-time throughput:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--throttle<span class="o">=</span><span class="m">5</span><span class="w"> </span>--stream<span class="o">=</span>xbstream<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--throttle<span class="o">=</span><span class="m">5</span><span class="w"> </span>--stream<span class="o">=</span>xbstream<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>pv<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>backup.xb.gz
 </code></pre></div>
@@ -6276,14 +6276,14 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h3 id="redo-log-wraparound-risk-important">Redo log wraparound risk (important)<a data-markdown-ignore class="headerlink" href="#redo-log-wraparound-risk-important" title="Permanent link">&para;</a></h3>
 <p>When using <code>--throttle</code>, backups may become too slow to keep up with redo log generation rate on busy systems.</p>
 <p>Because the InnoDB redo log is a circular buffer with limited size, it can wrap around before xtrabackup has finished reading it. When this happens, the backup fails with an error similar to:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup: error: expected log block no. ..., but got no. ...
+<div class="language-text highlight"><pre><span></span><code>xtrabackup: error: expected log block no. ..., but got no. ...
 xtrabackup: error: it looks like InnoDB log has wrapped around before xtrabackup could process all records
 xtrabackup: Error: xtrabackup_copy_logfile() failed
 </code></pre></div>
 <p>This issue is more likely on write-heavy systems or when using very low throttle values.</p>
 <p>There are two primary ways to prevent this issue:</p>
 <h4 id="option-1-increase-redo-log-capacity-recommended">Option 1: Increase redo log capacity (recommended)<a data-markdown-ignore class="headerlink" href="#option-1-increase-redo-log-capacity-recommended" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">innodb_redo_log_capacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="n">larger</span><span class="w"> </span><span class="n">value</span><span class="o">&gt;</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">innodb_redo_log_capacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="n">larger</span><span class="w"> </span><span class="n">value</span><span class="o">&gt;</span><span class="p">;</span>
 </code></pre></div>
 <p>Increasing redo log size:</p>
 <ul>
@@ -6350,13 +6350,13 @@ xtrabackup: Error: xtrabackup_copy_logfile() failed
 <h2 id="example-usage">Example usage<a data-markdown-ignore class="headerlink" href="#example-usage" title="Permanent link">&para;</a></h2>
 <h3 id="a-streaming-backup-with-throttling">A) Streaming backup with throttling<a data-markdown-ignore class="headerlink" href="#a-streaming-backup-with-throttling" title="Permanent link">&para;</a></h3>
 <p>Limit the backup speed to approximately <strong>50 MB/s</strong>:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--throttle<span class="o">=</span><span class="m">5</span><span class="w"> </span>--stream<span class="o">=</span>xbstream<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--throttle<span class="o">=</span><span class="m">5</span><span class="w"> </span>--stream<span class="o">=</span>xbstream<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>pv<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>backup.xb.gz
 </code></pre></div>
 <h3 id="b-testing-throttling-behavior">B) Testing throttling behavior<a data-markdown-ignore class="headerlink" href="#b-testing-throttling-behavior" title="Permanent link">&para;</a></h3>
 <p>To measure the effective throughput of <code>--throttle</code> without interference from compression or disk writes:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--throttle<span class="o">=</span><span class="m">2</span><span class="w"> </span>--stream<span class="o">=</span>xbstream<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--throttle<span class="o">=</span><span class="m">2</span><span class="w"> </span>--stream<span class="o">=</span>xbstream<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>pv<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>cat<span class="w"> </span>&gt;<span class="w"> </span>/dev/null
 </code></pre></div>
@@ -6375,11 +6375,11 @@ xtrabackup: Error: xtrabackup_copy_logfile() failed
 <p>Use this method to validate that the configured throttle produces the expected throughput.</p>
 <h3 id="local-backup-with-throttling">Local backup with throttling<a data-markdown-ignore class="headerlink" href="#local-backup-with-throttling" title="Permanent link">&para;</a></h3>
 <p>Limit the backup to approximately <strong>100 MB/s</strong>:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/backups/full<span class="w"> </span>--throttle<span class="o">=</span><span class="m">10</span>
+<div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/backups/full<span class="w"> </span>--throttle<span class="o">=</span><span class="m">10</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>xtrabackup: Starting backup
+<div class="language-text highlight"><pre><span></span><code>xtrabackup: Starting backup
 xtrabackup: Throttling set to 10 chunks per second
 ...
 xtrabackup: completed OK!
@@ -6390,7 +6390,7 @@ xtrabackup: completed OK!
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">Percona XtraBackup 8.4.0-8 and later</label><label for="__tabbed_1_2">Before Percona XtraBackup 8.4.0-8</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--backup<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--target-dir<span class="o">=</span>/backups/inc1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--backup-incremental-base<span class="o">=</span>/backups/full<span class="w"> </span><span class="se">\</span>
@@ -6398,7 +6398,7 @@ xtrabackup: completed OK!
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--backup<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--target-dir<span class="o">=</span>/backups/inc1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--incremental-basedir<span class="o">=</span>/backups/full<span class="w"> </span><span class="se">\</span>
@@ -6409,7 +6409,7 @@ xtrabackup: completed OK!
 </div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>xtrabackup: Starting incremental backup
+<div class="language-text highlight"><pre><span></span><code>xtrabackup: Starting incremental backup
 xtrabackup: Throttling set to 5 chunks per second
 ...
 xtrabackup: completed OK!
@@ -6452,6 +6452,39 @@ xtrabackup: completed OK!
 
     
     
+    
+      
+  <span class="md-source-file__fact">
+    
+      
+  <span class="md-icon" title="Contributors">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
+  </span>
+  <span>GitHub</span>
+
+    
+    <nav>
+      
+        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
+          
+          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
+        </a>
+      
+        <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
+          
+          <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
+        </a>
+      
+        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
+          
+          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
+        </a>
+      
+      
+      
+    </nav>
+  </span>
+
     
   </aside>
 
@@ -6541,8 +6574,6 @@ xtrabackup: completed OK!
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       

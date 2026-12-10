@@ -8,13 +8,13 @@ This tutorial describes how to remove the Docker containers, images, and volumes
 
 The following table lists all resources created during the quickstart tutorials:
 
-| Resource            | Type      | Created in                                                                                          |
-| ------------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `psmysql`           | Container | [Percona Server quickstart](https://docs.percona.com/percona-server/8.4/quickstart-docker.html)     |
-| `ps-restore-target` | Container | [Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-restore-back.html)  |
-| `pxb`               | Container | [Take a backup with Docker](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.html) |
-| `backupvol`         | Volume    | [Take a backup with Docker](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.html) |
-| `restore_data`      | Volume    | [Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-restore-back.html)  |
+| Resource            | Type      | Created in                                                                                        |
+| ------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| `psmysql`           | Container | [Percona Server quickstart](https://docs.percona.com/percona-server/8.4/quickstart-docker.html)   |
+| `ps-restore-target` | Container | [Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-restore-back.md)  |
+| `pxb`               | Container | [Take a backup with Docker](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.md) |
+| `backupvol`         | Volume    | [Take a backup with Docker](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-docker.md) |
+| `restore_data`      | Volume    | [Restore the backup](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-restore-back.md)  |
 
 ## Step 1: Exit the MySQL client
 
@@ -22,13 +22,13 @@ If the MySQL client session remains open, exit the session before removing conta
 
 1. Exit the MySQL command client:
 
-   ```
+   ```sql
    exit
    ```
 
    Expected output
 
-   ```
+   ```text
    Bye
    ```
 
@@ -40,37 +40,37 @@ Remove the containers created during the quickstart. The `-f` option forces remo
 
 1. Remove the restore target container:
 
-   ```
+   ```shell
    docker container rm ps-restore-target -f
    ```
 
    Expected output
 
-   ```
+   ```text
    ps-restore-target
    ```
 
 1. Remove the Percona Server container:
 
-   ```
+   ```shell
    docker container rm psmysql -f
    ```
 
    Expected output
 
-   ```
+   ```text
    psmysql
    ```
 
 1. Remove the Percona XtraBackup container:
 
-   ```
+   ```shell
    docker container rm pxb -f
    ```
 
    Expected output
 
-   ```
+   ```text
    pxb
    ```
 
@@ -80,13 +80,13 @@ Remove the Docker images to free disk space. Skip this step to retain images for
 
 1. Remove the Percona Server image:
 
-   ```
+   ```shell
    docker image rmi percona/percona-server:8.4
    ```
 
    Expected output
 
-   ```
+   ```text
    Untagged: percona/percona-server:8.4
    Untagged: percona/percona-server@sha256:...
    Deleted: sha256:...
@@ -94,13 +94,13 @@ Remove the Docker images to free disk space. Skip this step to retain images for
 
 1. Remove the Percona XtraBackup image:
 
-   ```
+   ```shell
    docker image rmi percona/percona-xtrabackup:8.4
    ```
 
    Expected output
 
-   ```
+   ```text
    Untagged: percona/percona-xtrabackup:8.4
    Untagged: percona/percona-xtrabackup@sha256:...
    Deleted: sha256:...
@@ -116,25 +116,25 @@ Remove the volumes that stored database and backup data.
 
 1. Remove the backup volume:
 
-   ```
+   ```shell
    docker volume rm backupvol
    ```
 
    Expected output
 
-   ```
+   ```text
    backupvol
    ```
 
 1. Remove the restore target volume:
 
-   ```
+   ```shell
    docker volume rm restore_data
    ```
 
    Expected output
 
-   ```
+   ```text
    restore_data
    ```
 
@@ -142,14 +142,14 @@ Remove the volumes that stored database and backup data.
 
 Confirm all quickstart resources have been removed with the following commands:
 
-```
+```shell
 docker ps -a --filter "name=psmysql" --filter "name=ps-restore-target" --filter "name=pxb"
 docker volume ls --filter "name=backupvol" --filter "name=restore_data"
 ```
 
 Expected output
 
-```
+```text
 CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 
 DRIVER    VOLUME NAME
@@ -165,8 +165,8 @@ This tutorial covered the removal of the following quickstart resources:
 - Two Docker images: `percona/percona-server:8.4`, `percona/percona-xtrabackup:8.4`
 - Two Docker volumes: `backupvol`, `restore_data`
 
-For information about running Percona XtraBackup in production environments, see [Installation](https://docs.percona.com/percona-xtrabackup/8.4/installation.html).
+For information about running Percona XtraBackup in production environments, see [Installation](https://docs.percona.com/percona-xtrabackup/8.4/installation.md).
 
 ## Next step
 
-[Explore next steps](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-next-steps.html)
+[Explore next steps](https://docs.percona.com/percona-xtrabackup/8.4/quickstart-next-steps.md)

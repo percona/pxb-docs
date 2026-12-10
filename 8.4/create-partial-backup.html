@@ -125,7 +125,7 @@ innodb_file_per_table option is enabled.">
                  <meta property="og:image" content="https://docs.percona.com/percona-xtrabackup/8.4/_static/percona-mysql-logo.png">
                  <meta property="og:url" content="https://docs.percona.com/percona-xtrabackup/">
 
-  </head>
+  <link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-xtrabackup/8.4/create-partial-backup.md"></head>
   
   
     
@@ -135,7 +135,7 @@ innodb_file_per_table option is enabled.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-xtrabackup/8.4/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-xtrabackup/8.4/create-partial-backup.md" tabindex="-1">https://docs.percona.com/percona-xtrabackup/8.4/create-partial-backup.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6070,11 +6070,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 value is a regular expression that is matched against the fully-qualified database name and table name using the <code>databasename.tablename</code> format.</p>
 <p>To back up only tables in the <code>test</code> database, use the following
 command:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
 --tables<span class="o">=</span><span class="s2">"^test[.].*"</span>
 </code></pre></div>
 <p>To back up only the <code>test.t1</code> table, use the following command:</p>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
 --tables<span class="o">=</span><span class="s2">"^test[.]t1"</span>
 </code></pre></div>
 </div>
@@ -6084,7 +6084,7 @@ names, one table name per line in the file. Only the tables named in the file
 will be backed up. Names are matched exactly, case-sensitive, with no pattern or
 regular expression matching. The table names must be fully-qualified in
 <code>databasename.tablename</code> format.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"mydatabase.mytable"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/tables.txt
+<div class="language-shell highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"mydatabase.mytable"</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/tables.txt
 xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--tables-file<span class="o">=</span>/tmp/tables.txt
 </code></pre></div>
 </div>
@@ -6100,7 +6100,7 @@ the databases using xtrabackup –copy-back.</p>
 even if they are not explicitly listed by the parameter if they were created
 after the backup started.</p>
 </div>
-<div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--databases<span class="o">=</span><span class="s1">'mysql sys performance_schema test ...'</span>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--databases<span class="o">=</span><span class="s1">'mysql sys performance_schema test ...'</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -6276,8 +6276,6 @@ after the backup started.</p>
     
   
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       
