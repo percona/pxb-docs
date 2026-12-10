@@ -4,6 +4,8 @@ xbcloud is a cloud storage utility that works with Percona XtraBackup to upload,
 
 ## What's in this document
 
+* [Version changes](#version-changes) - Option changes in recent releases
+
 * [What xbcloud does](#what-xbcloud-does) - Core operations and capabilities
 
 * [Supported cloud storage providers](#supported-cloud-storage-providers) - Available storage options
@@ -15,6 +17,10 @@ xbcloud is a cloud storage utility that works with Percona XtraBackup to upload,
 * [Supplying parameters](#supplying-parameters) - Configuration methods
 
 * [Advanced usage patterns](#advanced-usage-patterns) - Incremental backups and partial restore
+
+## Version changes
+
+Percona XtraBackup 9.7.2-2 renames the `--incremental-basedir` option to [`--backup-incremental-base`](xtrabackup-option-reference.md#backup-incremental-base) and the `--incremental-dir` option to [`--prepare-incremental-from-dir`](xtrabackup-option-reference.md#prepare-incremental-from-dir). Percona XtraBackup still accepts the old names but prints a deprecation warning. A future release will remove the old names, so update your scripts to use the new names. If you pass an old name and its new name in the same command, Percona XtraBackup reports an error and does not start.
 
 ## What xbcloud does
 
@@ -82,7 +88,7 @@ This command:
 An incremental backup only includes changes since the last backup (full or incremental). First, create the incremental backup:
 
 ```shell
-xtrabackup --backup --stream=xbstream --incremental-basedir=/tmp/backup \
+xtrabackup --backup --stream=xbstream --backup-incremental-base=/tmp/backup \
 --target-dir=/tmp/inc-backup | \
 xbcloud put --storage=s3 --s3-bucket=my-backups --s3-region=us-west-2 inc_backup_$(date +%Y%m%d_%H%M)
 ```
@@ -321,13 +327,17 @@ full_backup_20240101
 #### Step 2: Create incremental backups
 
 ```shell
-xtrabackup --backup --stream=xbstream --incremental-basedir=/tmp/base \
+xtrabackup --backup --stream=xbstream --backup-incremental-base=/tmp/base \
 --target-dir=/tmp/inc1 | \
 xbcloud put --storage=s3 --s3-bucket=my-backups --s3-region=us-west-2 \
 inc_backup_20240101_1200
 ```
 
 #### Step 3: Restore incremental backups
+
+##### Version changes
+
+Percona XtraBackup 9.7.2-2 renames the `--apply-log-only` option to [`--apply-redo-only`](xtrabackup-option-reference.md#apply-redo-only). Percona XtraBackup still accepts `--apply-log-only` but prints a deprecation warning. A future Long-Term Support (LTS) release will remove `--apply-log-only`, so update your scripts to use `--apply-redo-only`. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
 
 To restore from incremental backups, you must download and prepare them in sequence:
 
@@ -336,13 +346,13 @@ To restore from incremental backups, you must download and prepare them in seque
 xbcloud get --storage=s3 --s3-bucket=my-backups --s3-region=us-west-2 \
 full_backup_20240101 | xbstream -xv -C /tmp/restore
 
-xtrabackup --prepare --apply-log-only --target-dir=/tmp/restore
+xtrabackup --prepare --apply-redo-only --target-dir=/tmp/restore
 
 # Download and apply the incremental backup
 xbcloud get --storage=s3 --s3-bucket=my-backups --s3-region=us-west-2 \
 inc_backup_20240101_1200 | xbstream -xv -C /tmp/inc1
 
-xtrabackup --prepare --apply-log-only --target-dir=/tmp/restore \
+xtrabackup --prepare --apply-redo-only --target-dir=/tmp/restore \
 --incremental-dir=/tmp/inc1
 
 # Final prepare step
@@ -354,9 +364,9 @@ xtrabackup --prepare --target-dir=/tmp/restore
     Accelerate the prepare phase for incremental backups with many InnoDB Data (IBD) files by using the `--parallel` option to process delta files concurrently. When using `--parallel` in the prepare phase, always specify a numeric value. The recommended minimum value is 4 (for example, `--parallel=4`).
     
     ```shell
-    xtrabackup --prepare --apply-log-only \
+    xtrabackup --prepare --apply-redo-only \
     --target-dir=/tmp/restore \
-    --incremental-dir=/tmp/inc1 --parallel=4
+    --prepare-incremental-from-dir=/tmp/inc1 --parallel=4
 
     xtrabackup --prepare --target-dir=/tmp/restore --parallel=4
     ```

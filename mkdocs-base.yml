@@ -1,5 +1,5 @@
 site_name: Percona XtraBackup
-site_description: Documentation
+site_description: "Percona XtraBackup 9.7, an open source hot backup utility for MySQL-based servers, with installation, full and incremental backup, restore and reference guides"
 site_author: Percona LLC
 copyright: >-
   <a href="https://www.percona.com/about">Percona LLC</a> and its affiliates &copy; 2026 — <a href="#" onclick="Osano.cm.showDrawer('osano-cm-dom-info-dialog-open')">Cookie Preferences</a>
@@ -159,6 +159,15 @@ plugins:
     path_to_pdf: ""
     include_css: true
     enabled: true
+  # llms.txt, llms-full.txt and a .md copy of every page, for AI agents.
+  # percona-llmstxt fills in the sections (from nav), base_url and the rest.
+  llmstxt:
+    full_output: llms-full.txt
+    markdown_description: >-
+      Each page below is also available as markdown. For the documentation of
+      all Percona products, see https://docs.percona.com/llms.txt.
+    sections: {}
+  percona-llmstxt: {}
 
 extra:
   version:
@@ -171,6 +180,8 @@ nav:
   - get-help.md
   - Release notes:
     - Release notes index: release-notes/release-notes.md
+    - release-notes/9.7.2-3.md
+    - release-notes/9.7.2-2.md
     - release-notes/9.7.1-rc1.md
   - Quickstart Guide:
       - quickstart-overview.md
