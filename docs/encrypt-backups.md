@@ -29,7 +29,7 @@ xtrabackup --backup --encrypt=AES256 --encrypt-key="{randomly-generated-alphanum
 ### encrypt-key-file option
 
 The recommended method uses the command line: `echo -n “{randomly-generated-alphanumeric-string}” > /data/backups/keyfile` to create the file.
-Remember that using the-- encrypt-key-file option, your text editor can automatically insert a CRLF (end of line) character in the `KEYFILE`. This inserted character invalidates the key because the size is wrong. 
+Remember that when you use the `--encrypt-key-file` option, your text editor can automatically insert a CRLF (end of line) character in the `KEYFILE`. This inserted character invalidates the key because the size is wrong. 
 
 An example of using the `--encrypt-key-file` option:
 
@@ -87,5 +87,6 @@ You should check the last line of the output for a success message:
 ??? example "Expected output"
 
     ```{.text .no-copy}
-    150318 11:08:13  xtrabackup: completed OK!
+    ...
+    2026-10-13T17:15:31.497740-00:00 0 [Note] [MY-011825] [Xtrabackup] completed OK!
     ```

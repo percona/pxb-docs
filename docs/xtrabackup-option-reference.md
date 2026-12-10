@@ -15,7 +15,7 @@ You invoke xtrabackup in one of the following modes:
 When you intend to run xtrabackup in any of these modes, use the following syntax:
 
 ```shell
-xtrabackup [--defaults-file=#] --backup|--prepare|--copy-back| [OPTIONS]
+xtrabackup [--defaults-file=#] --backup|--prepare|--copy-back [OPTIONS]
 ```
 
 For example, the `--prepare` mode is applied as follows:
@@ -74,6 +74,16 @@ Usage: `--backup`
 
 Make a backup and place it in `--target-dir`. See [Create a full backup](create-full-backup.md)
 
+### backup-incremental-base
+
+Usage: `--backup-incremental-base=DIRECTORY`
+
+Introduced in Percona XtraBackup 8.4.0-8.
+
+Specifies the directory with the base backup for an incremental backup. The base backup can be a full backup or an earlier incremental backup. Use the option with `--backup`.
+
+The `--backup-incremental-base` option replaces the deprecated [`--incremental-basedir`](#incremental-basedir) option. Both names work the same way. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
+
 ### backup-lock-timeout
 
 Usage: `--backup-lock-timeout`
@@ -105,10 +115,10 @@ If a privilege is not needed for the current operation but is missing and may be
 
 ??? example "Example output"
 
-        ```{.text .no-copy}
-        xtrabackup: Error: missing required privilege LOCK TABLES on *.*
-        xtrabackup: Warning: missing required privilege REPLICATION CLIENT on *.*
-        ```
+    ```{.text .no-copy}
+    xtrabackup: Error: missing required privilege LOCK TABLES on *.*
+    xtrabackup: Warning: missing required privilege REPLICATION CLIENT on *.*
+    ```
 
 ### check-tables
 
@@ -186,6 +196,14 @@ unless the [`--force-non-empty-directories`](#force-non-empty-directories) optio
 Usage: `--core-file`
 
 Write core on fatal signals.
+
+### create-ib-logfile
+
+Usage: `--create-ib-logfile`
+
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option.
+
+The `--create-ib-logfile` option has no effect.
 
 ### databases
 
@@ -390,11 +408,11 @@ The option lets you enable or disable the [Smart memory estimation](smart-memory
 An example of how to enable the Smart memory estimation feature:
 
 ```shell
-$ xtrabackup --backup --estimate-memory=ON --target-dir=/data/backups/
+xtrabackup --backup --estimate-memory=ON --target-dir=/data/backups/
 ```
 
 ```shell
-$ xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
+xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
 ```
 
 ### export
@@ -505,11 +523,15 @@ child process without alteration. See mysql --help for details.
 
 Usage: `--incremental-basedir=DIRECTORY`
 
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option. Use [`--backup-incremental-base`](#backup-incremental-base) instead.
+
 This is the directory that contains the full backup, which is the base dataset for the incremental backups.
 
 ### incremental-dir
 
 Usage: `--incremental-dir=DIRECTORY`
+
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option. Use [`--prepare-incremental-from-dir`](#prepare-incremental-from-dir) instead.
 
 This is the directory where the incremental backup is combined with the full backup to make a new full backup.
 
@@ -530,7 +552,7 @@ recent (highest `innodb_to_lsn`), successful backup in the series and takes the 
 backup.
 
 This options is mutually exclusive with
-[`--incremental-history-uuid`](#incremental-history-uuid), [`--incremental-basedir`](#incremental-basedir), and
+[`--incremental-history-uuid`](#incremental-history-uuid), [`--backup-incremental-base`](#backup-incremental-base), and
 [`--incremental-lsn`](#incremental-lsn).
 
 If no valid lsn can be found, either no series by that
@@ -545,7 +567,7 @@ Usage: `--incremental-history-uuid=name`
 
 This option specifies the Universal Unique Identifier (UUID) of the history record in `PERCONA_SCHEMA.xtrabackup_history` used as the base for an incremental backup.
 
-This options is mutually exclusive with [`--incremental-history-name`](#incremental-history-name), [`--incremental-basedir`](#incremental-basedir), and
+This options is mutually exclusive with [`--incremental-history-name`](#incremental-history-name), [`--backup-incremental-base`](#backup-incremental-base), and
 [`--incremental-lsn`](#incremental-lsn).
 
 If there is no success record with that UUID, xtrabackup returns an error.
@@ -557,7 +579,7 @@ The option is used with the `-–incremental` option.
 Usage: `--incremental-lsn=LSN`
 
 When creating an incremental backup, you can specify the log sequence number
-(LSN), a single 64-bit integer, instead of the  [`--incremental-basedir`](#incremental-basedir).
+(LSN), a single 64-bit integer, instead of the  [`--backup-incremental-base`](#backup-incremental-base).
 
 !!! important
 
@@ -567,11 +589,13 @@ When creating an incremental backup, you can specify the log sequence number
 
 Usage: `--innodb=name`
 
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option.
+
 This option is ignored for MySQL option compatibility.
 
 ### innodb-miscellaneous
 
-Usage: `--innodb-miscellaneous
+Usage: `--innodb-miscellaneous`
 xtrabackup boots up its embedded InnoDB with the same configuration as your current server using the InnoDB options read from that server's `my.cnf` file. You do not need to specify these options explicitly.
 
 These options behave the same in either InnoDB or XtraDB.
@@ -659,6 +683,8 @@ within a given time, abort the backup.
 
 Usage: `--log`
 
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option.
+
 This option is ignored for MySQL
 
 ### log-bin
@@ -699,7 +725,7 @@ Use this option with caution since the operation removes backup files.
 
 Usage: `--no-backup-locks`
 
-Explicity disables the [`--backup-locks`](#backup-locks) option which is enabled by default.
+Explicitly disables the [`--backup-locks`](#backup-locks) option which is enabled by default.
 
 ### no-defaults
 
@@ -740,6 +766,8 @@ See [Server Version and Backup Version Comparison](server-backup-version-compari
 
 Usage: `--no-version-check`
 
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option.
+
 This option disables the version check. 
 
 If you do not pass this option, xtrabackup implicitly enables the
@@ -769,32 +797,13 @@ Usage: `--open-files-limit=#`
 
 The maximum number of file descriptors to reserve with [setrlimit :octicons-link-external-16:]( https://man7.org/linux/man-pages/man2/setrlimit.2.html)git.
 
-### `--page-tracking-merge-gap`
+### page-tracking-merge-gap
 
-Controls how Percona XtraBackup combines reads of changed pages during incremental backups with page tracking.
+Usage: `--page-tracking-merge-gap=auto|N`
 
-The default value, auto, measures storage performance at the start of the backup and determines the appropriate gap for each tablespace based on the storage characteristics and page size.
+Introduced in Percona XtraBackup 8.4.0-7.
 
-The option accepts the following values:
-
-* auto (default) — automatically determines the appropriate gap for each tablespace. This is the recommended setting for most workloads.
-
-* A positive integer, such as 8 — combines changed pages separated by up to the specified number of unchanged pages into a single read request. The same value applies to all tablespaces. Use a fixed value only after benchmarking your workload. A value that is too large can cause XtraBackup to read unnecessary data, while a value that is too small can result in more individual read requests.
-
-    For example:
-
-    ```bash
-    xtrabackup --backup --target-dir=/data/inc1 \
-    --incremental-basedir=/data/full \
-    --page-tracking \
-    --page-tracking-merge-gap=8
-    ```
-
-* 0 — disables merging of non-consecutive changed pages. Only consecutive changed pages are read together.
-
-The backup log reports the storage measurement once and, for each tablespace with at least 1000 changed pages, reports the number of changed pages, the number of read requests before and after combining pages, and the resulting read amplification. Use these messages to evaluate a fixed value against the auto setting.
-
-Combining reads can cause XtraBackup to read unchanged pages between changed pages. This can increase the amount of data read during the backup. If storage bandwidth is metered or constrained, consider setting `--page-tracking-merge-gap=0`.
+Controls the largest gap between two changed pages that Percona XtraBackup reads in a single request during an incremental backup with page tracking. The option accepts `auto` or a page count from `0` to `65536`. A page count is measured in `innodb_page_size` pages. The default value is `auto`. With `auto`, you do not choose a page count. Percona XtraBackup measures the storage at the start of the backup and selects the gap. Omit the option, or set `--page-tracking-merge-gap=auto`. For details, see [Merge reads across gaps](page-tracking.md#merge-reads-across-gaps).
 
 ### parallel
 
@@ -842,6 +851,16 @@ Makes xtrabackup perform a recovery on a backup created with `--backup`, so that
 
 For details, see [Prepare a full backup](prepare-full-backup.md).
 
+### prepare-incremental-from-dir
+
+Usage: `--prepare-incremental-from-dir=DIRECTORY`
+
+Introduced in Percona XtraBackup 8.4.0-8.
+
+Specifies the directory with the incremental backup that Percona XtraBackup applies to the full backup. Use the option with `--prepare`.
+
+The `--prepare-incremental-from-dir` option replaces the deprecated [`--incremental-dir`](#incremental-dir) option. Both names work the same way. If you pass both options in the same command, Percona XtraBackup reports an error and does not start.
+
 ### print-defaults
 
 Usage: `--print-defaults`
@@ -862,6 +881,14 @@ Set the read buffer size. The given value is scaled up to page size. The default
 
 To adjust the chunk size for encrypted files, use [`--read-buffer-size`](#read-buffer-size) and [`--encrypt-chunk-size`](#encrypt-chunk-size).
 
+### rebuild-threads
+
+Usage: `--rebuild-threads=#`
+
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option.
+
+The `--rebuild-threads` option has no effect. The option worked only with `--rebuild-indexes`, which Percona XtraBackup no longer supports.
+
 ### register-redo-log-consumer
 
 Usage: `--register-redo-log-consumer`
@@ -874,7 +901,7 @@ When enabled, this options lets Percona XtraBackup register as a redo log consum
 
 Usage: `--remove-original`
 
-This option removes `.qp`, `.xbcrypt` and `.qp.xbcrypt` files after decryption and decompression.
+This option removes `.qp`, `.zst`, `.lz4`, and `.xbcrypt` files after decryption and decompression.
 
 ### rocksdb-datadir
 
@@ -909,6 +936,8 @@ Force rollback prepared InnoDB transactions.
 ### rsync
 
 Usage: `--rsync`
+
+Deprecated in Percona XtraBackup 8.4.0-8. A future release will remove the option. Use [`--lock-ddl=REDUCED`](#lock-ddl) instead.
 
 Uses the rsync utility to optimize local file transfers. The xtrabackup binary uses rsync to copy all non-InnoDB files instead of spawning a separate cp for each file, which can be much faster for servers with many databases or tables.
 
@@ -1163,11 +1192,11 @@ This option works only if `--estimate-memory` option is enabled. If the `--estim
 An example of how to enable the Smart memory estimation feature:
 
 ```shell
-$ xtrabackup --backup --estimate-memory=ON --target-dir=/data/backups/
+xtrabackup --backup --estimate-memory=ON --target-dir=/data/backups/
 ```
 
 ```shell
-$ xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
+xtrabackup --prepare --use-free-memory-pct=50 --target-dir=/data/backups/
 ```
 
 ### use-memory
