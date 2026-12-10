@@ -6062,7 +6062,41 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>Use the <code>--databases-file</code> option to list the databases</p>
 </li>
 </ul>
+<p>The <code>--tables</code> and <code>--databases</code> options are not mutually exclusive. XtraBackup applies both filters. XtraBackup checks the database filter first.</p>
+<ul>
+<li>
+<p>A database that is not in the <code>--databases</code> list is skipped. XtraBackup skips this database even if a table in the database matches <code>--tables</code>.</p>
+</li>
+<li>
+<p>A database listed as <code>databasename</code> is backed up in full. In this case, <code>--tables</code> does not limit the tables in the database.</p>
+</li>
+<li>
+<p>A database listed with tables, such as <code>databasename.tablename</code>, is limited to the tables that match <code>--tables</code> or the listed tables.</p>
+</li>
+</ul>
+<p>To limit the backup to specific tables, use only <code>--tables</code>, or list each table in <code>--databases</code> as <code>databasename.tablename</code>.</p>
 <p>The following examples assume a database named <code>test</code> that contains tables named <code>t1</code> and <code>t2</code>. Run all the commands as root or use the sudo command.</p>
+<p>The following command uses only <code>--databases</code>:</p>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
+--databases<span class="o">=</span><span class="s1">'mysql sys performance_schema test'</span>
+</code></pre></div>
+<p>The following command uses only <code>--tables</code>:</p>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
+--tables<span class="o">=</span><span class="s2">"^test[.]t1"</span>
+</code></pre></div>
+<p>The following command uses both options with a database name. XtraBackup backs up all tables in <code>mysql</code>, <code>sys</code>, <code>performance_schema</code>, and <code>test</code>. The <code>--tables</code> option does not limit the tables.</p>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
+--databases<span class="o">=</span><span class="s1">'mysql sys performance_schema test'</span><span class="w"> </span><span class="se">\</span>
+--tables<span class="o">=</span><span class="s2">"^test[.]t1"</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>This command does not back up only <code>test.t1</code>. The <code>--databases</code> list names <code>test</code> without a table. XtraBackup therefore copies every table in <code>test</code>, and the <code>--tables</code> regular expression does not limit the result. To back up only <code>test.t1</code>, list the table as <code>test.t1</code> in <code>--databases</code>, as in the next example.</p>
+</div>
+<p>The following command uses both options with a table name. XtraBackup backs up the <code>mysql</code>, <code>sys</code>, and <code>performance_schema</code> databases in full. XtraBackup backs up only the <code>test.t1</code> table from <code>test</code>.</p>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--datadir<span class="o">=</span>/var/lib/mysql<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/<span class="w"> </span><span class="se">\</span>
+--databases<span class="o">=</span><span class="s1">'mysql sys performance_schema test.t1'</span>
+</code></pre></div>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1"><code>–-tables</code> option</label><label for="__tabbed_1_2"><code>-–tables-file</code> option</label><label for="__tabbed_1_3"><code>--databases</code> option</label><label for="__tabbed_1_4"><code>--databases-file</code> option</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -6139,7 +6173,7 @@ after the backup started.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 30, 2026 13:56:50 UTC">January 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 22:54:01 UTC">December 10, 2026</span>
   </span>
 
     
@@ -6167,9 +6201,9 @@ after the backup started.</p>
     
     <nav>
       
-        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
+        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
           
-          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
+          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
         </a>
       
         <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
@@ -6177,9 +6211,9 @@ after the backup started.</p>
           <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
         </a>
       
-        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
+        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
           
-          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
+          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
         </a>
       
       
