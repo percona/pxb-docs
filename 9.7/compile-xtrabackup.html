@@ -10,7 +10,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The following instructions install Percona XtraBackup 9.7. Run the following command as root or use the sudo command.">
+        <meta name="description" content="The following instructions compile Percona XtraBackup 9.7 from source and install it. Run the commands as root or use sudo.">
       
       
         <meta name="author" content="Percona LLC">
@@ -3813,10 +3813,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-install-percona-xtrabackup-from-the-git-source-tree" class="md-nav__link">
+  <a href="#1-install-the-prerequisites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Install Percona XtraBackup from the Git Source Tree
+        1. Install the prerequisites
       
     </span>
   </a>
@@ -3824,10 +3824,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-installation-prerequisites" class="md-nav__link">
+  <a href="#2-get-the-source-code" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Installation prerequisites
+        2. Get the source code
       
     </span>
   </a>
@@ -5873,10 +5873,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-install-percona-xtrabackup-from-the-git-source-tree" class="md-nav__link">
+  <a href="#1-install-the-prerequisites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Install Percona XtraBackup from the Git Source Tree
+        1. Install the prerequisites
       
     </span>
   </a>
@@ -5884,10 +5884,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-installation-prerequisites" class="md-nav__link">
+  <a href="#2-get-the-source-code" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Installation prerequisites
+        2. Get the source code
       
     </span>
   </a>
@@ -5971,69 +5971,67 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 
 <h1 id="compile-and-install-from-source">Compile and install from source<a data-markdown-ignore class="headerlink" href="#compile-and-install-from-source" title="Permanent link">&para;</a></h1>
-<p>The following instructions install Percona XtraBackup 9.7. Run the following command as root or use the sudo command.</p>
-<h2 id="1-install-percona-xtrabackup-from-the-git-source-tree">1. Install Percona XtraBackup from the Git Source Tree<a data-markdown-ignore class="headerlink" href="#1-install-percona-xtrabackup-from-the-git-source-tree" title="Permanent link">&para;</a></h2>
-<p>Percona uses the <a href="https://github.com/">Github <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> revision control system for development. To build the latest Percona Server for MySQL from the source tree, you will need <code>git</code> installed on your system.</p>
-<p>You can now fetch the latest Percona XtraBackup 9.7 sources:</p>
-<div class="language-shell highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/percona/percona-xtrabackup.git
-<span class="nb">cd</span><span class="w"> </span>percona-xtrabackup
-git<span class="w"> </span>checkout<span class="w"> </span><span class="m">9</span>.7
-git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>--recursive
-</code></pre></div>
-<h2 id="2-installation-prerequisites">2. Installation prerequisites<a data-markdown-ignore class="headerlink" href="#2-installation-prerequisites" title="Permanent link">&para;</a></h2>
-<p>The following packages and tools must be installed to compile <em>Percona XtraBackup</em> from source.
-These might vary from system to system.</p>
-<div class="admonition important">
-<p class="admonition-title">Important</p>
-<p>To build Percona XtraBackup 9.7 from source, you must use <code>cmake</code> 
-version 3. To check which version is 
-currently installed, run <code>cmake --version</code> at a command prompt. If the 
-version is not <code>3</code>, install <code>cmake3</code>.</p>
+<p>The following instructions compile Percona XtraBackup 9.7 from source and install it. Run the commands as root or use <code>sudo</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Disk space and build time</p>
+<p>The source tree with its submodules takes about 5.7 GB, and the build directory takes from about 2 GB to 8 GB, depending on the platform. Plan for at least 15 GB of free disk space. On a machine with 2 vCPUs, the build takes about 70 minutes.</p>
 </div>
-<p>This <code>cmake</code> version may be available 
-in your distribution as a separate package <code>cmake3</code>. For more information, see <a href="https://cmake.org/">cmake.org <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">Debian or Ubuntu using <code>apt</code></label><label for="__tabbed_1_2">CentOS or Red Hat using <code>yum</code></label></div>
+<h2 id="1-install-the-prerequisites">1. Install the prerequisites<a data-markdown-ignore class="headerlink" href="#1-install-the-prerequisites" title="Permanent link">&para;</a></h2>
+<p>Install <code>git</code>, a supported compiler, <code>cmake</code>, and the libraries that Percona XtraBackup links against. Percona XtraBackup 9.7 also needs the TI-RPC library and the <code>rpcgen</code> tool. Percona XtraBackup 9.7 requires GCC 11 or later, or Clang 14 or later.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">RHEL 9 and compatible (Rocky Linux, AlmaLinux, Oracle Linux)</label><label for="__tabbed_1_2">Ubuntu 24.04 or later, Debian 13</label><label for="__tabbed_1_3">Ubuntu 22.04</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>bison<span class="w"> </span>pkg-config<span class="w"> </span>cmake<span class="w"> </span>devscripts<span class="w"> </span>debconf<span class="w"> </span><span class="se">\</span>
-debhelper<span class="w"> </span>automake<span class="w"> </span>bison<span class="w"> </span>ca-certificates<span class="w"> </span>libprocps-dev<span class="w"> </span><span class="se">\</span>
-libcurl4-openssl-dev<span class="w"> </span>cmake<span class="w"> </span>debhelper<span class="w"> </span>libaio-dev<span class="w"> </span><span class="se">\</span>
-libncurses-dev<span class="w"> </span>libssl-dev<span class="w"> </span>libtool<span class="w"> </span>libz-dev<span class="w"> </span>libgcrypt-dev<span class="w"> </span>libev-dev<span class="w"> </span>libprocps-dev<span class="w"> </span><span class="se">\</span>
-lsb-release<span class="w"> </span>build-essential<span class="w"> </span>rsync<span class="w"> </span>libdbd-mysql-perl<span class="w"> </span><span class="se">\</span>
-libnuma1<span class="w"> </span>socat<span class="w"> </span>librtmp-dev<span class="w"> </span>libtinfo5<span class="w"> </span>vim-common<span class="w"> </span><span class="se">\</span>
-liblz4-tool<span class="w"> </span>liblz4-1<span class="w"> </span>liblz4-dev<span class="w"> </span>zstd<span class="w"> </span>python-docutils
+<p>Some build dependencies, such as <code>libev-devel</code> and <code>procps-ng-devel</code>, are in the CodeReady Linux Builder (CRB) repository. Enable the repository, then install the packages:</p>
+<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>dnf-plugins-core
+sudo<span class="w"> </span>dnf<span class="w"> </span>config-manager<span class="w"> </span>--set-enabled<span class="w"> </span>crb
+sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>gcc-toolset-14-gcc<span class="w"> </span>gcc-toolset-14-gcc-c++<span class="w"> </span>gcc-toolset-14-binutils<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>gcc-toolset-14-annobin-annocheck<span class="w"> </span>gcc-toolset-14-annobin-plugin-gcc<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>cmake<span class="w"> </span>make<span class="w"> </span>openssl-devel<span class="w"> </span>libaio-devel<span class="w"> </span>bison<span class="w"> </span>libtool<span class="w"> </span>ncurses-devel<span class="w"> </span>libgcrypt-devel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libev-devel<span class="w"> </span>libcurl-devel<span class="w"> </span>zlib-devel<span class="w"> </span>zstd<span class="w"> </span>vim-common<span class="w"> </span>procps-ng-devel<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libtirpc-devel<span class="w"> </span>rpcgen
 </code></pre></div>
-<p>To install the man pages, install the python3-sphinx package first:</p>
-<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>python3-sphinx
+<p>The repository name differs by distribution:</p>
+<ul>
+<li>Rocky Linux and AlmaLinux: <code>crb</code>, as in the command above.</li>
+<li>Red Hat Enterprise Linux: run <code>sudo subscription-manager repos --enable codeready-builder-for-rhel-9-$(arch)-rpms</code> instead of the <code>dnf config-manager</code> command.</li>
+<li>Oracle Linux 9: run <code>sudo dnf config-manager --set-enabled ol9_codeready_builder</code> instead.</li>
+</ul>
+<p>On RHEL 9, <code>cmake</code> does not accept the system GCC. It looks for the compiler in <code>/opt/rh/gcc-toolset-14</code> and stops with an error if the gcc-toolset-14 packages are missing. You do not need to enable the toolset with <code>scl</code>: <code>cmake</code> finds it.</p>
+</div>
+<div class="tabbed-block">
+<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>bison<span class="w"> </span>pkg-config<span class="w"> </span>cmake<span class="w"> </span>devscripts<span class="w"> </span>debconf<span class="w"> </span>debhelper<span class="w"> </span>automake<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ca-certificates<span class="w"> </span>libproc2-dev<span class="w"> </span>libcurl4-openssl-dev<span class="w"> </span>libaio-dev<span class="w"> </span>libncurses-dev<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libssl-dev<span class="w"> </span>libtool<span class="w"> </span>zlib1g-dev<span class="w"> </span>libgcrypt20-dev<span class="w"> </span>libev-dev<span class="w"> </span>lsb-release<span class="w"> </span>build-essential<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>rsync<span class="w"> </span>libnuma1<span class="w"> </span>socat<span class="w"> </span>librtmp-dev<span class="w"> </span>vim-common<span class="w"> </span>lz4<span class="w"> </span>liblz4-dev<span class="w"> </span>zstd<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libtirpc-dev<span class="w"> </span>rpcsvc-proto
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Percona Xtrabackup requires GCC version 5.3 or higher. If the
-version of GCC installed on your system is lower then you may need to
-install and enable <a href="https://developers.redhat.com/products/developertoolset/overview">the Developer Toolset <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> on
-<code>RPM</code>-based distributions to make sure that you use the latest GCC
-compiler and development tools.  Then, install <code>cmake</code> and other
-dependencies:</p>
-<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>cmake<span class="w"> </span>openssl-devel<span class="w"> </span>libaio<span class="w"> </span>libaio-devel<span class="w"> </span>automake<span class="w"> </span>autoconf<span class="w"> </span><span class="se">\</span>
-bison<span class="w"> </span>libtool<span class="w"> </span>ncurses-devel<span class="w"> </span>libgcrypt-devel<span class="w"> </span>libev-devel<span class="w"> </span>libcurl-devel<span class="w"> </span>zlib-devel<span class="w"> </span><span class="se">\</span>
-zstd<span class="w"> </span>vim-common<span class="w"> </span>procps-ng-devel
-</code></pre></div>
-<p>To install the man pages, install the python3-sphinx package first:</p>
-<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>python3-sphinx
+<div class="language-shell highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>bison<span class="w"> </span>pkg-config<span class="w"> </span>cmake<span class="w"> </span>devscripts<span class="w"> </span>debconf<span class="w"> </span>debhelper<span class="w"> </span>automake<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ca-certificates<span class="w"> </span>libprocps-dev<span class="w"> </span>libcurl4-openssl-dev<span class="w"> </span>libaio-dev<span class="w"> </span>libncurses-dev<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libssl-dev<span class="w"> </span>libtool<span class="w"> </span>zlib1g-dev<span class="w"> </span>libgcrypt20-dev<span class="w"> </span>libev-dev<span class="w"> </span>lsb-release<span class="w"> </span>build-essential<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>rsync<span class="w"> </span>libnuma1<span class="w"> </span>socat<span class="w"> </span>librtmp-dev<span class="w"> </span>vim-common<span class="w"> </span>lz4<span class="w"> </span>liblz4-dev<span class="w"> </span>zstd<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>libtirpc-dev<span class="w"> </span>rpcsvc-proto
 </code></pre></div>
 </div>
 </div>
 </div>
+<h2 id="2-get-the-source-code">2. Get the source code<a data-markdown-ignore class="headerlink" href="#2-get-the-source-code" title="Permanent link">&para;</a></h2>
+<p>Clone the repository, check out the release tag, and fetch the submodules:</p>
+<div class="language-shell highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/percona/percona-xtrabackup.git
+<span class="nb">cd</span><span class="w"> </span>percona-xtrabackup
+<span class="nv">LATEST_TAG</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>tag<span class="w"> </span>-l<span class="w"> </span><span class="s1">'percona-xtrabackup-9.7.*'</span><span class="w"> </span>--sort<span class="o">=</span>-v:refname<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span>--<span class="w"> </span>-rc<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
+git<span class="w"> </span>checkout<span class="w"> </span><span class="nv">$LATEST_TAG</span>
+git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>--recursive
+</code></pre></div>
+<p><code>$LATEST_TAG</code> is the newest Percona XtraBackup 9.7 release. The <code>9.7</code> branch contains unreleased development changes, so check it out only if you need them.</p>
 <h2 id="3-generate-the-build-pipeline">3. Generate the build pipeline<a data-markdown-ignore class="headerlink" href="#3-generate-the-build-pipeline" title="Permanent link">&para;</a></h2>
-<p class="power-number">At this step, you have <code>cmake</code> run the commands in the <code>CMakeList.txt</code>
+<p class="power-number">At this step, you have <code>cmake</code> run the commands in the <code>CMakeLists.txt</code>
 file to generate the build pipeline, i.e., a native build environment that will
 be used to compile the source code).</p>
 <ol>
-<li>
-<p>Change to the directory where you cloned the Percona XtraBackup repository</p>
-<div class="language-shell highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>percona-xtrabackup
-</code></pre></div>
-</li>
 <li>
 <p>Create a directory to store the compiled files and then change to that
 directory:</p>
@@ -6042,19 +6040,11 @@ directory:</p>
 </code></pre></div>
 </li>
 <li>
-<p>If you use a regular build, run cmake or cmake3. In either case, the options you need to use are the
-same.</p>
-</li>
-</ol>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>You can build <em>Percona XtraBackup</em> with man pages but this requires
-<code>python-sphinx</code> package which isn’t available from that main repositories
-for every distribution. If you installed the <code>python-sphinx</code> package you
-need to remove the <code>-DWITH_MAN_PAGES=OFF</code> from the following command.</p>
-</div>
+<p>Run <code>cmake</code>:</p>
 <div class="language-shell highlight"><pre><span></span><code>cmake<span class="w"> </span>-DBUILD_CONFIG<span class="o">=</span>xtrabackup_release<span class="w"> </span>-DWITH_MAN_PAGES<span class="o">=</span>OFF<span class="w"> </span>..
 </code></pre></div>
+</li>
+</ol>
 <!--
 If you use [Pro builds](./pxb-pro.md), run the following command
 
@@ -6094,7 +6084,7 @@ If you use [Pro builds](./pxb-pro.md), run the following command
 <p class="power-number">To compile the source code in your <code>build</code> directory, use the <code>make</code> command.</p>
 <ol>
 <li>
-<p>Change to the <code>build</code> directory (created at Step 2: Generating the build pipeline).</p>
+<p>Change to the <code>build</code> directory (created in step 3).</p>
 </li>
 <li>
 <p>Run the <code>make</code> command. This command may take a long time to complete.</p>
@@ -6119,7 +6109,7 @@ write to the destination you choose.</p>
 </code></pre></div>
 <p>In fact, the destination directory is determined by the installation layout
 (<code>-DINSTALL_LAYOUT</code>) that <code>cmake</code> applies (see
-Step 2: Generating the build pipeline). In addition to
+step 3). In addition to
 the installation directory, this parameter controls a number of other
 destinations that you can adjust for your system.</p>
 <p>By default, this parameter is set to <code>STANDALONE</code>, which implies the
@@ -6131,19 +6121,22 @@ installation directory to be <code>/usr/local/xtrabackup</code>.</p>
 <h2 id="6-run-percona-xtrabackup">6. Run Percona XtraBackup<a data-markdown-ignore class="headerlink" href="#6-run-percona-xtrabackup" title="Permanent link">&para;</a></h2>
 <p>After <em>Percona XtraBackup</em> is installed on your system, you may run it by using
 the full path to the <code>xtrabackup</code> command:</p>
-<div class="language-shell highlight"><pre><span></span><code>/usr/local/xtrabackup/bin/xtrabackup
+<div class="language-shell highlight"><pre><span></span><code>/usr/local/xtrabackup/bin/xtrabackup<span class="w"> </span>--version
 </code></pre></div>
-<p>Update your PATH environment variable if you would like to use the command on
-the command line directly.</p>
-<div class="language-shell highlight"><pre><span></span><code><span class="c1"># Setting $PATH on the command line</span>
-<span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/usr/local/xtrabackup/bin/xtrabackup
-
-<span class="c1"># Run xtrabackup directly</span>
-xtrabackup
+<p>To run <code>xtrabackup</code> without the full path, add the <code>bin</code> directory to your <code>PATH</code> environment variable:</p>
+<div class="language-shell highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:/usr/local/xtrabackup/bin
+xtrabackup<span class="w"> </span>--version
 </code></pre></div>
 <p>Alternatively, you may consider placing a soft link (using <code>ln -s</code>) to one of
 the locations listed in your <code>PATH</code> environment variable.</p>
 <p>To view the documentation with <code>man</code>, update the <code>MANPATH</code> variable.</p>
+<div class="admonition note">
+<p class="admonition-title">Default socket</p>
+<p>A binary built from source connects to the server through <code>/tmp/mysql.sock</code> by default. If your server uses a different socket, for example <code>/var/lib/mysql/mysql.sock</code>, pass it with the <code>--socket</code> option:</p>
+<div class="language-shell highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--socket<span class="o">=</span>/var/lib/mysql/mysql.sock<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/
+</code></pre></div>
+<p>To change the default when you build, add <code>-DMYSQL_UNIX_ADDR=&lt;path&gt;</code> to the <code>cmake</code> command.</p>
+</div>
 
 
 
@@ -6166,7 +6159,7 @@ the locations listed in your <code>PATH</code> environment variable.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 14, 2026 16:52:58 UTC">October 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 14:51:16 UTC">December 10, 2026</span>
   </span>
 
     
@@ -6305,8 +6298,6 @@ posthog.init('phc_7unoI9J6Fm0SMrfDp35xNOpCRTkOAibbffQwdGWbHnL',{api_host:'https:
     
 
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/version-select.js"></script>
       
