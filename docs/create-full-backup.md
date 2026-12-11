@@ -36,7 +36,9 @@ exist and is empty, xtrabackup succeeds.
 xtrabackup does not overwrite existing files. It will fail with operating
 system error 17, `file exists`.
 
-The following command starts the process. Run all the commands as root or use the sudo command.
+To start the backup process, run *xtrabackup* as the `mysql` operating system
+user. See [Operating system user for xtrabackup](backup-os-user.md) for details.
+Use the following command:
 
 ```bash
 xtrabackup --backup --target-dir=/data/backups/
@@ -84,24 +86,19 @@ The result should look like this:
 ??? example "Expected output"
 
     ```{.text .no-copy}
-    total 76M
-    -rw-r----- 1 root root  447 Oct 13 17:14 backup-my.cnf
-    -rw-r----- 1 root root  198 Oct 13 17:14 binlog.000004
-    -rw-r----- 1 root root   16 Oct 13 17:14 binlog.index
-    -rw-r----- 1 root root 5.6K Oct 13 17:14 ib_buffer_pool
-    -rw-r----- 1 root root  12M Oct 13 17:14 ibdata1
-    drwxr-x--- 2 root root 4.0K Oct 13 17:14 mysql
-    -rw-r----- 1 root root  31M Oct 13 17:14 mysql.ibd
-    drwxr-x--- 2 root root 4.0K Oct 13 17:14 performance_schema
-    drwxr-x--- 2 root root 4.0K Oct 13 17:14 sys
-    drwxr-x--- 2 root root 4.0K Oct 13 17:14 test
-    -rw-r----- 1 root root  16M Oct 13 17:14 undo_001
-    -rw-r----- 1 root root  16M Oct 13 17:14 undo_002
-    -rw-r----- 1 root root   59 Oct 13 17:14 xtrabackup_binlog_info
-    -rw-r----- 1 root root  134 Oct 13 17:14 xtrabackup_checkpoints
-    -rw-r----- 1 root root  675 Oct 13 17:14 xtrabackup_info
-    -rw-r----- 1 root root 3.5K Oct 13 17:14 xtrabackup_logfile
-    -rw-r----- 1 root root   39 Oct 13 17:14 xtrabackup_tablespaces
+    total 182M
+    drwx------  7 mysql mysql 4.0K Sep  6 10:19 .
+    drwxrwxrwt 11 mysql mysql 4.0K Sep  6 11:05 ..
+    -rw-r-----  1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
+    -rw-r-----  1 mysql mysql  76M Sep  6 10:19 ibdata1
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 mysql
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 performance_schema
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 sbtest
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 test
+    drwx------  2 mysql mysql 4.0K Sep  6 10:19 world2
+    -rw-r-----  1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
+    -rw-r-----  1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
+    -rw-r-----  1 mysql mysql  106M Sep  6 10:19 xtrabackup_logfile
     ```
 
 The backup can take a long time, depending on how large the database is. It is safe to cancel at any time, because xtrabackup does not modify the database.
