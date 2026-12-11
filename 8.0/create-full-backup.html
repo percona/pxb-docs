@@ -37,7 +37,7 @@ exist and is empty, xtrabackup will succeed.">
       
       
       <link rel="icon" href="assets/mysql-fav.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -62,10 +62,10 @@ exist and is empty, xtrabackup will succeed.">
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -4149,6 +4149,8 @@ exist and is empty, xtrabackup will succeed.">
       
         
       
+        
+      
     
     
     
@@ -4232,6 +4234,34 @@ exist and is empty, xtrabackup will succeed.">
     
   
     Permissions needed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backup-os-user.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating system user for xtrabackup
   
 
     
@@ -6986,7 +7016,9 @@ does
 exist and is empty, <em>xtrabackup</em> will succeed.</p>
 <p><em>xtrabackup</em> will not overwrite existing files, it will fail with operating
 system error 17, <code>file exists</code>.</p>
-<p>To start the backup process run:</p>
+<p>To start the backup process, run <em>xtrabackup</em> as the <code>mysql</code> operating system
+user. See <a href="backup-os-user.html">Operating system user for xtrabackup</a> for details.
+Use the following command:</p>
 <div class="highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/
 </code></pre></div>
 <p>This will store the backup at <code>/data/backups/</code>. If you specify a
@@ -7028,18 +7060,18 @@ value of the <code>&lt;LSN&gt;</code> will be a number that depends on your syst
 <details class="example">
 <summary>Expected output</summary>
 <div class="no-copy highlight"><pre><span></span><code>total 182M
-drwx------  7 root root 4.0K Sep  6 10:19 .
-drwxrwxrwt 11 root root 4.0K Sep  6 11:05 ..
--rw-r-----  1 root root  387 Sep  6 10:19 backup-my.cnf
--rw-r-----  1 root root  76M Sep  6 10:19 ibdata1
-drwx------  2 root root 4.0K Sep  6 10:19 mysql
-drwx------  2 root root 4.0K Sep  6 10:19 performance_schema
-drwx------  2 root root 4.0K Sep  6 10:19 sbtest
-drwx------  2 root root 4.0K Sep  6 10:19 test
-drwx------  2 root root 4.0K Sep  6 10:19 world2
--rw-r-----  1 root root  116 Sep  6 10:19 xtrabackup_checkpoints
--rw-r-----  1 root root  433 Sep  6 10:19 xtrabackup_info
--rw-r-----  1 root root 106M Sep  6 10:19 xtrabackup_logfile
+drwx------  7 mysql mysql 4.0K Sep  6 10:19 .
+drwxrwxrwt 11 mysql mysql 4.0K Sep  6 11:05 ..
+-rw-r-----  1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
+-rw-r-----  1 mysql mysql  76M Sep  6 10:19 ibdata1
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 mysql
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 performance_schema
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 sbtest
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 test
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 world2
+-rw-r-----  1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
+-rw-r-----  1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
+-rw-r-----  1 mysql mysql  106M Sep  6 10:19 xtrabackup_logfile
 </code></pre></div>
 </details>
 <p>The backup can take a long time, depending on how large the database is. It is safe to cancel at any time, because <em>xtrabackup</em> does not modify the database.</p>
@@ -7066,7 +7098,7 @@ drwx------  2 root root 4.0K Sep  6 10:19 world2
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 14, 2026 15:34:36 UTC">October 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 15:36:50 UTC">December 11, 2026</span>
   </span>
 
     
@@ -7094,14 +7126,19 @@ drwx------  2 root root 4.0K Sep  6 10:19 world2
     
     <nav>
       
-        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
+        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
           
-          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
+          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
         </a>
       
         <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
           
           <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
+        </a>
+      
+        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
+          
+          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
         </a>
       
         <a href="https://github.com/chromato99" class="md-author" title="@chromato99">
@@ -7199,13 +7236,11 @@ drwx------  2 root root 4.0K Sep  6 10:19 world2
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["search.highlight", "search.share", "search.suggest", "navigation.top", "navigation.tracking", "navigation.instant.progress", "navigation.indexes", "content.tooltips", "content.tabs.link", "content.action.view", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["search.highlight", "search.share", "search.suggest", "navigation.top", "navigation.tracking", "navigation.instant.progress", "navigation.indexes", "content.tooltips", "content.tabs.link", "content.action.view", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
   
-      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="js/version-select.js"></script>
       
