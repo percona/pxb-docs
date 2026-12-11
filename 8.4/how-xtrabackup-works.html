@@ -10,10 +10,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Percona XtraBackup is based on InnoDB’s crash-recovery functionality.
-It copies your InnoDB data files, which results in data that is internally
-inconsistent; but then it performs crash recovery on the files to make them a
-consistent, usable database again.">
+        <meta name="description" content="Percona XtraBackup is based on InnoDB crash recovery. It copies the InnoDB data files while the server keeps running. The copied files are not consistent with each other. Percona XtraBackup then runs crash recovery on the copy. This step makes the copy a consistent, usable database.">
       
       
         <meta name="author" content="Percona LLC">
@@ -1187,10 +1184,10 @@ consistent, usable database again.">
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prepare-phase" class="md-nav__link">
+  <a href="#the-three-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prepare phase
+        The three steps
       
     </span>
   </a>
@@ -1198,10 +1195,54 @@ consistent, usable database again.">
 </li>
       
         <li class="md-nav__item">
-  <a href="#restore-a-backup" class="md-nav__link">
+  <a href="#how-a-full-backup-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore a backup
+        How a full backup works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-prepare-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How prepare works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-incremental-backup-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an incremental backup works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-incremental-backup-is-prepared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an incremental backup is prepared
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-copy-back-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How copy-back works
       
     </span>
   </a>
@@ -6010,10 +6051,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prepare-phase" class="md-nav__link">
+  <a href="#the-three-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prepare phase
+        The three steps
       
     </span>
   </a>
@@ -6021,10 +6062,54 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#restore-a-backup" class="md-nav__link">
+  <a href="#how-a-full-backup-works" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restore a backup
+        How a full backup works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-prepare-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How prepare works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-incremental-backup-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an incremental backup works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-incremental-backup-is-prepared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an incremental backup is prepared
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-copy-back-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How copy-back works
       
     </span>
   </a>
@@ -6062,89 +6147,285 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 
 
 <h1 id="how-percona-xtrabackup-works">How Percona XtraBackup works<a data-markdown-ignore class="headerlink" href="#how-percona-xtrabackup-works" title="Permanent link">&para;</a></h1>
-<p>Percona XtraBackup is based on InnoDB’s crash-recovery functionality.
-It copies your InnoDB data files, which results in data that is internally
-inconsistent; but then it performs crash recovery on the files to make them a
-consistent, usable database again.</p>
-<p>This works because InnoDB maintains a redo log, also called the transaction
-log. This contains a record of every change to InnoDB data. When InnoDB
-starts, it inspects the data files and the transaction log, and performs two
-steps. It applies committed transaction log entries to the data files, and it
-performs an undo operation on any transactions that modified data but did not
-commit.</p>
-<p>The <code>--register-redo-log-consumer</code> parameter is disabled by default. When enabled, this parameter lets Percona XtraBackup register as a redo log consumer at the start of the backup. The server does not remove a redo log that Percona XtraBackup (the consumer) has not yet copied. The consumer reads the redo log and manually advances the log sequence number (LSN). The server blocks the writes during the process. Based on the redo log consumption, the server determines when it can purge the log.  </p>
-<p>Percona XtraBackup remembers the LSN when it starts, and then copies the data files. The operation takes time, and the files may change, then LSN reflects the state of the database at different points in time. Percona XtraBackup also runs a background process that watches the transaction log files, and copies any changes. Percona XtraBackup does this continually. The transaction logs are written in a round-robin fashion, and can be reused.</p>
-<p>Percona XtraBackup uses <a href="https://docs.percona.com/percona-server/8.4/backup-locks.html">Backup locks <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a> where available as a lightweight alternative to <code>FLUSH TABLES WITH READ LOCK</code>. MySQL 8.4 allows acquiring an instance level backup lock via the <code>LOCK INSTANCE FOR BACKUP</code> statement.</p>
-<p>Locking is only done for MyISAM and other non-InnoDB tables
-after Percona XtraBackup finishes backing up all InnoDB/XtraDB data and
-logs. Percona XtraBackup uses this automatically to copy non-InnoDB data to
-avoid blocking DML queries that modify InnoDB tables.</p>
+<p>Percona XtraBackup is based on InnoDB crash recovery. It copies the InnoDB data files while the server keeps running. The copied files are not consistent with each other. Percona XtraBackup then runs crash recovery on the copy. This step makes the copy a consistent, usable database.</p>
+<p>InnoDB keeps two logs in separate files:</p>
+<ul>
+<li>
+<p>The redo log is in the <code>#innodb_redo</code> directory. This log records every change to InnoDB pages.</p>
+</li>
+<li>
+<p>The undo log is in the undo tablespaces. This log keeps the previous version of each row that a transaction changes. InnoDB uses these versions to roll back a transaction.</p>
+</li>
+</ul>
+<p>Crash recovery uses both logs in two steps:</p>
+<ol>
+<li>
+<p>Apply the redo log to the InnoDB data files. The redo log also contains changes from transactions that did not commit. After this step, those changes are in the pages.</p>
+</li>
+<li>
+<p>Roll back the transactions that did not commit. This step uses the undo log.</p>
+</li>
+</ol>
+<h2 id="the-three-steps">The three steps<a data-markdown-ignore class="headerlink" href="#the-three-steps" title="Permanent link">&para;</a></h2>
+<p>A backup and restore has three steps:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+<th>Procedure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup</td>
+<td>Copies the files and the redo log</td>
+<td><a href="create-full-backup.html">Create a full backup</a></td>
+</tr>
+<tr>
+<td>Prepare</td>
+<td>Makes the copy consistent</td>
+<td><a href="prepare-full-backup.html">Prepare a full backup</a></td>
+</tr>
+<tr>
+<td>Copy-back</td>
+<td>Puts the files in the data directory</td>
+<td><a href="restore-a-backup.html">Restore a backup</a></td>
+</tr>
+</tbody>
+</table>
+<p>The following sections describe each step.</p>
+<h2 id="how-a-full-backup-works">How a full backup works<a data-markdown-ignore class="headerlink" href="#how-a-full-backup-works" title="Permanent link">&para;</a></h2>
+<p>The server keeps running and accepting writes during a backup. Percona XtraBackup does not stop InnoDB writes. The tool copies the InnoDB data files as they are. At the same time, it copies the redo log. The redo log contains every change made while the files are copied. The prepare step uses these changes to bring all pages to the same point in time.</p>
+<p>A full backup has the following stages.</p>
+<h3 id="block-ddl-changes">Block DDL changes<a data-markdown-ignore class="headerlink" href="#block-ddl-changes" title="Permanent link">&para;</a></h3>
+<p>Percona XtraBackup takes a <a href="https://docs.percona.com/percona-server/8.4/backup-locks.html">backup lock <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a>. The lock statement depends on the server:</p>
+<ul>
+<li>
+<p>Percona Server for MySQL uses <code>LOCK TABLES FOR BACKUP</code>.</p>
+</li>
+<li>
+<p>MySQL uses <code>LOCK INSTANCE FOR BACKUP</code>.</p>
+</li>
+</ul>
+<p>A backup lock is a lightweight alternative to <code>FLUSH TABLES WITH READ LOCK</code> (FTWRL).</p>
+<p>The lock blocks data definition language (DDL) statements such as <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>RENAME</code>, and <code>TRUNCATE</code>. Table files cannot change while Percona XtraBackup copies them. Inserts, updates, and deletes continue.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>The <code>BACKUP_ADMIN</code> privilege is required to query the 
-<code>performance_schema_log_status</code> for either <code>LOCK 
-INSTANCE FOR BACKUP</code> or <code>LOCK TABLES FOR BACKUP</code>.</p>
+<p>The <code>BACKUP_ADMIN</code> privilege is required. See <a href="privileges.html">Privileges</a> for the full list.</p>
 </div>
-<p>xtrabackup tries to avoid backup locks and <code>FLUSH TABLES WITH READ LOCK</code>
-when the instance contains only InnoDB tables. In this case, xtrabackup
-obtains binary log coordinates from <code>performance_schema.log_status</code>. <code>FLUSH
-TABLES WITH READ LOCK</code> is still required in MySQL 8.4 when xtrabackup is
-started with the <code>--slave-info</code>. The <code>log_status</code> table in Percona
-Server for MySQL 8.4 is extended to include the relay log coordinates, so no locks are
-needed even with the <code>--slave-info</code> option.</p>
 <div class="admonition admonition">
 <p class="admonition-title">See also</p>
 <p><a href="https://dev.mysql.com/doc/refman/8.4/en/lock-instance-for-backup.html">MySQL Documentation: LOCK INSTANCE FOR BACKUP <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"/></svg></span></a></p>
 </div>
-<p>When backup locks are supported by the server, xtrabackup first copies
-InnoDB data, runs the <code>LOCK TABLES FOR BACKUP</code> and then copies the MyISAM
-tables. Once this is done, the backup of the files will
-begin. It will backup .frm, .MRG, .MYD, .MYI, .CSM,
-.CSV, <code>.sdi</code> and <code>.par</code> files.</p>
-<p>After that xtrabackup will use <code>LOCK BINLOG FOR BACKUP</code> to block all
-operations that might change either binary log position or
-<code>Exec_Source_Log_Pos</code> or <code>Exec_Gtid_Set</code> (i.e. source binary log coordinates
-corresponding to the current SQL thread state on a replication replica) as
-reported by <code>SHOW BINARY LOG STATUS</code> or <code>SHOW REPLICA STATUS</code>. xtrabackup will then finish copying
-the REDO log files and fetch the binary log coordinates. After this is completed
-xtrabackup will unlock the binary log and tables.</p>
-<p>Finally, the binary log position will be printed to <code>STDERR</code> and xtrabackup
-will exit returning 0 if all went OK.</p>
-<p>Note that the <code>STDERR</code> of xtrabackup is not written in any file. You will
-have to redirect it to a file, for example, <code>xtrabackup OPTIONS 2&gt; backupout.log</code>.</p>
-<p>It will also create the following files in the
-directory of the backup.</p>
-<h2 id="prepare-phase">Prepare phase<a data-markdown-ignore class="headerlink" href="#prepare-phase" title="Permanent link">&para;</a></h2>
-<p>This phase involves two primary operations: applying the redo log and the undo log.</p>
-<h3 id="redo-log-application-physical-operation">Redo Log Application (Physical Operation)<a data-markdown-ignore class="headerlink" href="#redo-log-application-physical-operation" title="Permanent link">&para;</a></h3>
-<p>XtraBackup directly applies changes recorded in the redo log to specific page offsets within the tablespace (IBD file). This is a physical operation, meaning it works at the page level, without regard for rows or transactions.</p>
-<p>It&rsquo;s important to understand that the redo log might contain uncommitted transactions, as the server can flush or write these to the log. Therefore, the redo log application doesn&rsquo;t inherently guarantee transactional consistency.</p>
-<h3 id="undo-log-application-logical-operation">Undo Log Application (Logical Operation)<a data-markdown-ignore class="headerlink" href="#undo-log-application-logical-operation" title="Permanent link">&para;</a></h3>
-<p>Following the redo log application, XtraBackup uses the undo log to logically roll back changes from any uncommitted transactions present in the redo log.
-Undo log records are of two types: <code>INSERT</code> and <code>UPDATE</code>. Each record contains a <code>table_id</code>, which XtraBackup uses to locate the table definition.</p>
-<p>To perform the rollback, XtraBackup initializes the InnoDB engine and data dictionary, then uses Serialized Dictionary Information (SDI) from the tablespace (a JSON representation of the table) to parse index pages and apply undo operations.</p>
-<p>Tables are loaded as evictable, and XtraBackup scans data dictionary indexes to relate <code>table_id</code> to tablespace, which is used during rollback. User tables are loaded only when needed for rollback. This design significantly reduces memory and I/O usage, speeds up the <code>--prepare</code> phase, and improves Percona XtraDB Cluster SST performance.</p>
-<h3 id="achieving-consistency-redo-undo-and-myisam">Achieving Consistency: Redo, Undo, and MyISAM<a data-markdown-ignore class="headerlink" href="#achieving-consistency-redo-undo-and-myisam" title="Permanent link">&para;</a></h3>
-<p>The <code>--prepare</code> phase ensures that InnoDB tables are rolled forward to the point where the backup completed, not rolled back to where it began. This point aligns with the time a <code>FLUSH TABLES WITH READ LOCK</code> was taken, which is crucial for maintaining consistency with MyISAM tables.</p>
-<p>Therefore, after the <code>--prepare</code> phase, both InnoDB and MyISAM tables are eventually consistent with each other.</p>
-<h2 id="restore-a-backup">Restore a backup<a data-markdown-ignore class="headerlink" href="#restore-a-backup" title="Permanent link">&para;</a></h2>
-<p>To restore a backup with xtrabackup you can use the <code>--copy-back</code> or
-<code>--move-back</code> options.</p>
-<p>xtrabackup will read from the <code>my.cnf</code> the variables datadir,
-innodb_data_home_dir, innodb_data_file_path,
-innodb_log_group_home_dir and check that the directories exist.</p>
-<p>It will copy the MyISAM tables, indexes, etc. (.MRG, .MYD,
-.MYI, .CSM, .CSV, <code>.sdi</code>,
-and <code>par</code> files) first, InnoDB tables and indexes next and the log files at
-last. It will preserve file’s attributes when copying them, you may have to
-change the files’ ownership to <code>mysql</code> before starting the database server, as
-they will be owned by the user who created the backup.</p>
-<p>Alternatively, the <code>--move-back</code> option may be used to
-restore a backup. This option is similar to <code>--copy-back</code>
-with the only difference that instead of copying files it moves them to their
-target locations. As this option removes backup files, it must be used with
-caution. It is useful in cases when there is not enough free disk space to hold
-both data files and their backup copies.</p>
+<p>The <a href="xtrabackup-option-reference.html#lock-ddl"><code>--lock-ddl</code></a> option controls when Percona XtraBackup takes the backup lock:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ON</code> (default)</td>
+<td>Takes the lock at the start of the backup and holds it until the end</td>
+</tr>
+<tr>
+<td><code>REDUCED</code></td>
+<td>Takes the lock after copying the <code>.ibd</code> files and before copying the non-InnoDB files</td>
+</tr>
+<tr>
+<td><code>OFF</code></td>
+<td>Not recommended. Does not take the lock at the start. If the server has MyISAM or RocksDB tables, takes a lock before copying the non-InnoDB files</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>--no-backup-locks</code> option turns off backup locks and sets <code>--lock-ddl=OFF</code>. Percona XtraBackup then uses FTWRL when it needs a lock.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Do not use <code>--lock-ddl=OFF</code> or <code>--no-backup-locks</code>. Without the backup lock, DDL statements can run while Percona XtraBackup copies files. The backup can then be inconsistent. The prepare step or the restore can fail.</p>
+</div>
+<p>With <code>--lock-ddl=REDUCED</code>, DDL statements can run during most of the backup. See <a href="reduction-in-locks.html">Reduced backup lock time</a>.</p>
+<h3 id="copy-the-redo-log">Copy the redo log<a data-markdown-ignore class="headerlink" href="#copy-the-redo-log" title="Permanent link">&para;</a></h3>
+<p>Percona XtraBackup records the checkpoint log sequence number (LSN) when the backup starts. The checkpoint LSN is the point in the redo log from which crash recovery starts.</p>
+<p>The tool reads the redo log from this point and writes it to <code>xtrabackup_logfile</code> in the backup directory. A background thread then keeps copying new redo log entries until the end of the backup. By default, the thread copies every second.</p>
+<p>The server reuses redo log space when it no longer needs the space. If the server overwrites entries before Percona XtraBackup copies them, the backup fails. To avoid this failure, use one of the following options:</p>
+<ul>
+<li>
+<p><code>--register-redo-log-consumer</code>: Percona XtraBackup registers as a redo log consumer. The server keeps redo log entries until Percona XtraBackup copies them. This option is disabled by default. If Percona XtraBackup copies slower than the server writes, DML statements can wait.</p>
+</li>
+<li>
+<p><code>--redo-log-arch-dir</code>: Sets the redo log archive directory when the server does not set one. The server archives redo log files, and Percona XtraBackup reads the archive.</p>
+</li>
+</ul>
+<h3 id="copy-the-innodb-files">Copy the InnoDB files<a data-markdown-ignore class="headerlink" href="#copy-the-innodb-files" title="Permanent link">&para;</a></h3>
+<p>Percona XtraBackup copies the system tablespace (<code>ibdata1</code>), the undo tablespaces, and every <code>.ibd</code> file. The <code>--parallel</code> option sets the number of copy threads. The default is one thread.</p>
+<p>The server keeps changing pages while Percona XtraBackup copies them. A copied page can miss a recent change. The change is then only in the redo log. This behavior is expected. The prepare step applies the redo log to fix these pages.</p>
+<h3 id="copy-the-non-innodb-files">Copy the non-InnoDB files<a data-markdown-ignore class="headerlink" href="#copy-the-non-innodb-files" title="Permanent link">&para;</a></h3>
+<p>MyISAM, CSV, Archive, and Merge tables do not use the redo log. These tables must not change while Percona XtraBackup copies them.</p>
+<ul>
+<li>
+<p>On Percona Server for MySQL, <code>LOCK TABLES FOR BACKUP</code> blocks writes to these tables.</p>
+</li>
+<li>
+<p>On MySQL, <code>LOCK INSTANCE FOR BACKUP</code> does not block writes to these tables. If the server has MyISAM tables, Percona XtraBackup uses FTWRL. FTWRL blocks all writes, including InnoDB writes, until the end of the backup.</p>
+</li>
+</ul>
+<p>Percona XtraBackup copies files with the following extensions: <code>.MRG</code>, <code>.MYD</code>, <code>.MYI</code>, <code>.MAD</code>, <code>.MAI</code>, <code>.ARM</code>, <code>.ARZ</code>, <code>.CSM</code>, <code>.CSV</code>, <code>.opt</code>, and <code>.sdi</code>.</p>
+<h3 id="get-the-consistency-point">Get the consistency point<a data-markdown-ignore class="headerlink" href="#get-the-consistency-point" title="Permanent link">&para;</a></h3>
+<p>Percona XtraBackup runs <code>FLUSH NO_WRITE_TO_BINLOG BINARY LOGS</code>. Then it reads <code>performance_schema.log_status</code>. The server returns one consistent snapshot of the following values:</p>
+<ul>
+<li>
+<p>The binary log file and position</p>
+</li>
+<li>
+<p>The executed global transaction identifier (GTID) set</p>
+</li>
+<li>
+<p>The InnoDB LSN and checkpoint LSN</p>
+</li>
+<li>
+<p>The position of each replication channel</p>
+</li>
+</ul>
+<p>The backup represents the database at this moment. Percona XtraBackup writes the following files:</p>
+<ul>
+<li>
+<p><code>xtrabackup_binlog_info</code> contains the binary log file and position. It also contains the GTID set when <code>gtid_mode</code> is <code>ON</code>.</p>
+</li>
+<li>
+<p><code>xtrabackup_slave_info</code> contains the source coordinates of a replica. Percona XtraBackup creates this file with the <code>--slave-info</code> option.</p>
+</li>
+</ul>
+<p>The <code>--slave-info</code> option can need an extra lock:</p>
+<ul>
+<li>
+<p>On Percona Server for MySQL, <code>log_status</code> includes the relay log coordinates. No extra lock is needed.</p>
+</li>
+<li>
+<p>On MySQL, Percona XtraBackup uses FTWRL when replication does not use <code>SOURCE_AUTO_POSITION</code>.</p>
+</li>
+</ul>
+<h3 id="finish-the-backup">Finish the backup<a data-markdown-ignore class="headerlink" href="#finish-the-backup" title="Permanent link">&para;</a></h3>
+<p>The background thread copies the redo log up to the LSN from <code>log_status</code> and stops. Percona XtraBackup then completes these steps:</p>
+<ol>
+<li>
+<p>Release the locks.</p>
+</li>
+<li>
+<p>Copy the buffer pool dump file, if the file exists.</p>
+</li>
+<li>
+<p>Write <code>xtrabackup_checkpoints</code>, <code>backup-my.cnf</code>, and <code>xtrabackup_info</code>.</p>
+</li>
+</ol>
+<p>The <code>xtrabackup_checkpoints</code> file contains the backup type, <code>from_lsn</code>, <code>to_lsn</code>, and <code>last_lsn</code>. For a full backup, <code>backup_type</code> is <code>full-backuped</code> and <code>from_lsn</code> is <code>0</code>.</p>
+<p>The <code>backup-my.cnf</code> file contains the InnoDB settings of the source server. The prepare step reads this file.</p>
+<p>For the complete list of files, see <a href="xtrabackup-files.html">Index of files created by Percona XtraBackup</a>.</p>
+<p>Percona XtraBackup prints the binary log position to <code>STDERR</code>. The tool exits with code 0 if all steps succeed.</p>
+<p>Percona XtraBackup does not write <code>STDERR</code> to a file. Redirect the output to a file, for example <code>xtrabackup OPTIONS 2&gt; backupout.log</code>.</p>
+<h2 id="how-prepare-works">How prepare works<a data-markdown-ignore class="headerlink" href="#how-prepare-works" title="Permanent link">&para;</a></h2>
+<p>The copied files are not usable yet. The pages come from different moments, and the changes made during the copy are in <code>xtrabackup_logfile</code>. The prepare step runs InnoDB crash recovery on the backup directory. The server is not involved. Percona XtraBackup includes InnoDB and runs the recovery itself.</p>
+<p>The prepare step does the following:</p>
+<ol>
+<li>
+<p>Applies the redo log from <code>xtrabackup_logfile</code>. Every page then reaches the point where the backup finished.</p>
+</li>
+<li>
+<p>Applies the undo log. This step rolls back the transactions that were still running at that point. The undo log is in the undo tablespaces in the backup directory.</p>
+</li>
+</ol>
+<p>The prepare step does not read the <code>my.cnf</code> of the server. It reads the InnoDB settings from <code>backup-my.cnf</code> in the backup directory.</p>
+<p>To roll back transactions, InnoDB needs the table definitions. Percona XtraBackup reads them from the Serialized Dictionary Information (SDI) stored in the <code>.ibd</code> files.</p>
+<p>The <code>--use-memory</code> option sets the memory for the prepare step. The default is 100 MB. A larger value reduces the number of page reads. See <a href="smart-memory-estimation.html">Smart memory estimation</a> for the <code>--use-free-memory-pct</code> option.</p>
+<p>When the prepare step finishes, <code>xtrabackup_checkpoints</code> shows <code>backup_type = full-prepared</code>. You can restore this backup.</p>
+<p>The prepare step also creates <code>xtrabackup_galera_info</code> when the recovered InnoDB state has a Galera position. The file contains the position as <code>uuid:seqno</code>. The prepare step does not replace an existing file, except when it prepares an incremental backup.</p>
+<p>The <code>--apply-log-only</code> option stops after the redo log step and skips the rollback. Use this option only when you apply incremental backups.</p>
+<h3 id="consistency-between-innodb-and-myisam">Consistency between InnoDB and MyISAM<a data-markdown-ignore class="headerlink" href="#consistency-between-innodb-and-myisam" title="Permanent link">&para;</a></h3>
+<p>The prepare step rolls InnoDB tables forward to the point where the backup completed. The step does not roll them back to the point where the backup began.</p>
+<p>Percona XtraBackup stops copying the redo log at the LSN from the <code>log_status</code> query. While that query runs, writes to MyISAM tables are blocked. On Percona Server for MySQL, <code>LOCK TABLES FOR BACKUP</code> blocks the writes. On MySQL, FTWRL blocks the writes. As a result, the MyISAM data and the prepared InnoDB data are consistent with each other.</p>
+<p>The backup point is always the <code>log_status</code> LSN, also with FTWRL. The lock only keeps the MyISAM tables unchanged while the query runs.</p>
+<h2 id="how-an-incremental-backup-works">How an incremental backup works<a data-markdown-ignore class="headerlink" href="#how-an-incremental-backup-works" title="Permanent link">&para;</a></h2>
+<p>Every InnoDB page records the LSN of its last change. An incremental backup copies only the pages that changed after an earlier backup. Percona XtraBackup finds these pages by comparing the LSNs. The earlier backup can be a full backup or another incremental backup.</p>
+<p>Everything else works as in a full backup. For each InnoDB file, the incremental backup has two files:</p>
+<ul>
+<li>
+<p>A <code>.delta</code> file with the changed pages</p>
+</li>
+<li>
+<p>A <code>.meta</code> file with information about the tablespace, so that the prepare step can create a table that is new since the earlier backup</p>
+</li>
+</ul>
+<p>Percona XtraBackup copies non-InnoDB files in full. The incremental backup also has its own copy of the redo log written during the backup.</p>
+<p>With <code>--page-tracking</code>, the server keeps a list of changed pages. Percona XtraBackup does not have to read every page. See <a href="page-tracking.html">Take an incremental backup using page tracking</a>.</p>
+<p>For the commands, see <a href="create-incremental-backup.html">Create an incremental backup</a>.</p>
+<h2 id="how-an-incremental-backup-is-prepared">How an incremental backup is prepared<a data-markdown-ignore class="headerlink" href="#how-an-incremental-backup-is-prepared" title="Permanent link">&para;</a></h2>
+<p>Apply the incremental backups to the full backup one by one, in the order that you took them. The full backup directory becomes the backup that you restore.</p>
+<p>Roll back uncommitted transactions only once, at the end. A transaction that is open in one backup can commit in the next one. An earlier rollback would remove its changes.</p>
+<dl>
+<dt>Without the final rollback:</dt>
+<dd>
+<p>Prepare the full backup and every incremental backup except the last one with <code>--apply-log-only</code>. For each incremental backup, Percona XtraBackup first checks that the backup continues where the previous backup ended. If a backup is missing or the order is wrong, the prepare step stops with an error. Then Percona XtraBackup copies the changed pages from the <code>.delta</code> files into the full backup. It applies the redo log of the incremental backup. It does not roll back.</p>
+</dd>
+<dt>With the final rollback:</dt>
+<dd>
+<p>Prepare the last incremental backup without <code>--apply-log-only</code>. Percona XtraBackup does the same steps and then rolls back the transactions that did not commit, as in <a href="#how-prepare-works">How prepare works</a>. The full backup is ready to restore. You do not need the incremental backup directories.</p>
+</dd>
+</dl>
+<p>For the commands, see <a href="prepare-incremental-backup.html">Prepare an incremental backup</a>.</p>
+<h2 id="how-copy-back-works">How copy-back works<a data-markdown-ignore class="headerlink" href="#how-copy-back-works" title="Permanent link">&para;</a></h2>
+<p>The <code>--copy-back</code> option copies a prepared backup into the data directory of the server. The <code>--move-back</code> option moves the files instead. Stop the server before you restore. The data directory must be empty unless you use <code>--force-non-empty-directories</code>.</p>
+<p>Percona XtraBackup reads these variables from the configuration file:</p>
+<ul>
+<li>
+<p><code>datadir</code></p>
+</li>
+<li>
+<p><code>innodb_data_home_dir</code></p>
+</li>
+<li>
+<p><code>innodb_data_file_path</code></p>
+</li>
+<li>
+<p><code>innodb_log_group_home_dir</code></p>
+</li>
+<li>
+<p><code>innodb_undo_directory</code></p>
+</li>
+</ul>
+<p>The tool copies the files in this order:</p>
+<ol>
+<li>
+<p>Undo tablespaces</p>
+</li>
+<li>
+<p>The <code>#innodb_redo</code> directory is created</p>
+</li>
+<li>
+<p>System tablespace</p>
+</li>
+<li>
+<p>Binary log and binary log index file</p>
+</li>
+<li>
+<p>All other files, in parallel with <code>--parallel</code> threads</p>
+</li>
+</ol>
+<p>The tool does not copy the following files:</p>
+<ul>
+<li>
+<p>Backup metadata files, for example <code>backup-my.cnf</code>, <code>xtrabackup_logfile</code>, <code>xtrabackup_checkpoints</code>, <code>xtrabackup_binlog_info</code>, and <code>xtrabackup_tablespaces</code></p>
+</li>
+<li>
+<p>Compressed or encrypted files with the extensions <code>.qp</code>, <code>.lz4</code>, <code>.zst</code>, <code>.xbcrypt</code>, and <code>.pmap</code>. Run <code>--decompress</code> or <code>--decrypt</code> first.</p>
+</li>
+<li>
+<p>Temporary files with the extension <code>.tmp</code></p>
+</li>
+</ul>
+<p>The copied files belong to the user who ran Percona XtraBackup. Change the owner to <code>mysql</code> before you start the server.</p>
+<p>The <code>--move-back</code> option removes the backup files. Use this option with caution. It is useful when the disk does not have enough space for both the data files and the backup copy.</p>
 
 
 
@@ -6167,7 +6448,7 @@ both data files and their backup copies.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="June 24, 2026 13:58:01 UTC">June 24, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 15:34:08 UTC">December 11, 2026</span>
   </span>
 
     
@@ -6195,9 +6476,9 @@ both data files and their backup copies.</p>
     
     <nav>
       
-        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
+        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
           
-          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
+          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
         </a>
       
         <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
@@ -6205,9 +6486,9 @@ both data files and their backup copies.</p>
           <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
         </a>
       
-        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
+        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
           
-          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
+          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
         </a>
       
       
