@@ -160,7 +160,7 @@ When the prepare step finishes, `xtrabackup_checkpoints` shows `backup_type = fu
 
 The prepare step also creates `xtrabackup_galera_info` when the recovered InnoDB state has a Galera position. The file contains the position as `uuid:seqno`. The prepare step does not replace an existing file, except when it prepares an incremental backup.
 
-The `--apply-redo-only` option stops after the redo log step and skips the rollback. Use this option only when you apply incremental backups. The `--apply-log-only` option is a deprecated name for the same option.
+The `--apply-log-only` option stops after the redo log step and skips the rollback. Use this option only when you apply incremental backups.
 
 ### Consistency between InnoDB and MyISAM
 
@@ -194,11 +194,11 @@ Roll back uncommitted transactions only once, at the end. A transaction that is 
 
 Without the final rollback:
 
-: Prepare the full backup and every incremental backup except the last one with `--apply-redo-only`. For each incremental backup, Percona XtraBackup first checks that the backup continues where the previous backup ended. If a backup is missing or the order is wrong, the prepare step stops with an error. Then Percona XtraBackup copies the changed pages from the `.delta` files into the full backup. It applies the redo log of the incremental backup. It does not roll back.
+: Prepare the full backup and every incremental backup except the last one with `--apply-log-only`. For each incremental backup, Percona XtraBackup first checks that the backup continues where the previous backup ended. If a backup is missing or the order is wrong, the prepare step stops with an error. Then Percona XtraBackup copies the changed pages from the `.delta` files into the full backup. It applies the redo log of the incremental backup. It does not roll back.
 
 With the final rollback:
 
-: Prepare the last incremental backup without `--apply-redo-only`. Percona XtraBackup does the same steps and then rolls back the transactions that did not commit, as in [How prepare works](#how-prepare-works). The full backup is ready to restore. You do not need the incremental backup directories.
+: Prepare the last incremental backup without `--apply-log-only`. Percona XtraBackup does the same steps and then rolls back the transactions that did not commit, as in [How prepare works](#how-prepare-works). The full backup is ready to restore. You do not need the incremental backup directories.
 
 For the commands, see [Prepare an incremental backup](prepare-incremental-backup.md).
 
