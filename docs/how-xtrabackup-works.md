@@ -160,7 +160,7 @@ When the prepare step finishes, `xtrabackup_checkpoints` shows `backup_type = fu
 
 The prepare step also creates `xtrabackup_galera_info` when the recovered InnoDB state has a Galera position. The file contains the position as `uuid:seqno`. The prepare step does not replace an existing file, except when it prepares an incremental backup.
 
-The `--apply-redo-only` option stops after the redo log step and skips the rollback. Use this option only when you apply incremental backups. The `--apply-log-only` option is a deprecated name for the same option.
+The `--apply-redo-only` option stops after the redo log step and skips the rollback. Use this option only when you apply incremental backups. Before 9.7.2-2, use `--apply-log-only`. As of 9.7.2-2, use `--apply-redo-only`. Percona XtraBackup still accepts `--apply-log-only` and prints a deprecation warning.
 
 ### Consistency between InnoDB and MyISAM
 
@@ -182,6 +182,8 @@ Everything else works as in a full backup. For each InnoDB file, the incremental
 
 Percona XtraBackup copies non-InnoDB files in full. The incremental backup also has its own copy of the redo log written during the backup.
 
+The `--backup-incremental-base` option sets the earlier backup. Before 9.7.2-2, use `--incremental-basedir`. As of 9.7.2-2, use `--backup-incremental-base`. Both names work the same way. A future release will remove `--incremental-basedir`.
+
 With `--page-tracking`, the server keeps a list of changed pages. Percona XtraBackup does not have to read every page. See [Take an incremental backup using page tracking](page-tracking.md).
 
 For the commands, see [Create an incremental backup](create-incremental-backup.md).
@@ -199,6 +201,8 @@ Without the final rollback:
 With the final rollback:
 
 : Prepare the last incremental backup without `--apply-redo-only`. Percona XtraBackup does the same steps and then rolls back the transactions that did not commit, as in [How prepare works](#how-prepare-works). The full backup is ready to restore. You do not need the incremental backup directories.
+
+Before 9.7.2-2, use `--apply-log-only` instead of `--apply-redo-only`.
 
 For the commands, see [Prepare an incremental backup](prepare-incremental-backup.md).
 
