@@ -18,13 +18,13 @@ Crash recovery uses both logs in two steps:
 
 A backup and restore has three steps:
 
-| Step | Command | Result |
-|------|---------|--------|
-| Backup | `xtrabackup --backup --target-dir=<backup_dir>` | Copies the files and the redo log |
-| Prepare | `xtrabackup --prepare --target-dir=<backup_dir>` | Makes the copy consistent |
-| Copy-back | `xtrabackup --copy-back --target-dir=<backup_dir>` | Puts the files in the data directory |
+| Step | Result | Procedure |
+|------|--------|-----------|
+| Backup | Copies the files and the redo log | [Create a full backup](create-full-backup.md) |
+| Prepare | Makes the copy consistent | [Prepare a full backup](prepare-full-backup.md) |
+| Copy-back | Puts the files in the data directory | [Restore a backup](restore-a-backup.md) |
 
-The following sections describe each step. Add the connection options for your server to the commands.
+The following sections describe each step.
 
 ## How a full backup works
 
@@ -166,57 +166,41 @@ The `--apply-redo-only` option stops after the redo log step and skips the rollb
 
 The prepare step rolls InnoDB tables forward to the point where the backup completed. The step does not roll them back to the point where the backup began.
 
-This point matches the moment of the `log_status` query under the backup lock. When the backup uses FTWRL, the point matches the moment FTWRL was taken. As a result, the MyISAM data and the prepared InnoDB data are consistent with each other.
+Percona XtraBackup stops copying the redo log at the LSN from the `log_status` query. While that query runs, writes to MyISAM tables are blocked. On Percona Server for MySQL, `LOCK TABLES FOR BACKUP` blocks the writes. On MySQL, FTWRL blocks the writes. As a result, the MyISAM data and the prepared InnoDB data are consistent with each other.
+
+The backup point is always the `log_status` LSN, also with FTWRL. The lock only keeps the MyISAM tables unchanged while the query runs.
 
 ## How an incremental backup works
 
-Every InnoDB page stores the LSN of its last change. An incremental backup copies only the pages that changed after an earlier backup. Percona XtraBackup finds these pages by comparing the LSNs.
+Every InnoDB page records the LSN of its last change. An incremental backup copies only the pages that changed after an earlier backup. Percona XtraBackup finds these pages by comparing the LSNs. The earlier backup can be a full backup or another incremental backup.
 
-The incremental backup needs the LSN where the earlier backup ended:
+Everything else works as in a full backup. For each InnoDB file, the incremental backup has two files:
 
-* With `--incremental-basedir`, Percona XtraBackup reads `to_lsn` from `xtrabackup_checkpoints` of the earlier backup.
+* A `.delta` file with the changed pages
 
-* With `--incremental-lsn`, you set the LSN directly.
+* A `.meta` file with information about the tablespace, so that the prepare step can create a table that is new since the earlier backup
 
-This LSN becomes `from_lsn` of the incremental backup.
+Percona XtraBackup copies non-InnoDB files in full. The incremental backup also has its own copy of the redo log written during the backup.
 
-An incremental backup follows the same flow as a full backup. The following differences apply:
+With `--page-tracking`, the server keeps a list of changed pages. Percona XtraBackup does not have to read every page. See [Take an incremental backup using page tracking](page-tracking.md).
 
-* For each InnoDB file, Percona XtraBackup writes the changed pages to a `.delta` file. It also writes a `.meta` file with the page size and the tablespace information.
-
-* Percona XtraBackup copies non-InnoDB files in full.
-
-* `xtrabackup_checkpoints` shows `backup_type = incremental`.
-
-With `--page-tracking`, the server records which pages change. Percona XtraBackup reads only these pages. See [Take an incremental backup using page tracking](page-tracking.md).
+For the commands, see [Create an incremental backup](create-incremental-backup.md).
 
 ## How an incremental backup is prepared
 
-An incremental backup is applied to its full backup. Apply the incremental backups in the order that you took them. Roll back transactions only once, at the end. An earlier rollback would undo transactions that commit in a later incremental backup.
+Apply the incremental backups to the full backup one by one, in the order that you took them. The full backup directory becomes the backup that you restore.
 
-1. Prepare the full backup without the rollback:
+Roll back uncommitted transactions only once, at the end. A transaction that is open in one backup can commit in the next one. An earlier rollback would remove its changes.
 
-    ```text
-    xtrabackup --prepare --apply-redo-only --target-dir=<full_dir>
-    ```
+Without the final rollback:
 
-2. Apply each incremental backup except the last one:
+: Prepare the full backup and every incremental backup except the last one with `--apply-redo-only`. For each incremental backup, Percona XtraBackup first checks that the backup continues where the previous backup ended. If a backup is missing or the order is wrong, the prepare step stops with an error. Then Percona XtraBackup copies the changed pages from the `.delta` files into the full backup. It applies the redo log of the incremental backup. It does not roll back.
 
-    ```text
-    xtrabackup --prepare --apply-redo-only --target-dir=<full_dir> --incremental-dir=<incremental_dir>
-    ```
+With the final rollback:
 
-3. Apply the last incremental backup without `--apply-redo-only`:
+: Prepare the last incremental backup without `--apply-redo-only`. Percona XtraBackup does the same steps and then rolls back the transactions that did not commit, as in [How prepare works](#how-prepare-works). The full backup is ready to restore. You do not need the incremental backup directories.
 
-    ```text
-    xtrabackup --prepare --target-dir=<full_dir> --incremental-dir=<last_incremental_dir>
-    ```
-
-For each incremental backup, Percona XtraBackup checks that `to_lsn` of the full backup equals `from_lsn` of the incremental backup. If the values differ, the order is wrong or a backup is missing. The prepare step stops with an error.
-
-Percona XtraBackup then writes the changed pages from the `.delta` files into the full backup. It applies the redo log of the incremental backup and moves `to_lsn` of the full backup forward.
-
-After the last step, the full backup directory is `full-prepared`. You do not need the incremental directories.
+For the commands, see [Prepare an incremental backup](prepare-incremental-backup.md).
 
 ## How copy-back works
 
