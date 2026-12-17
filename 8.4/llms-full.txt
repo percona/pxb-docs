@@ -3629,7 +3629,7 @@ This page contains notes on various internal aspects of the *xtrabackup* tool’
 
 ## File permissions
 
-*xtrabackup* opens the source data files in read-write mode, although it does not modify the files. This means that you must run *xtrabackup* as a user who has permission to write the data files. The reason for opening the files in read-write mode is that *xtrabackup* uses the embedded *InnoDB* libraries to open and read the files, and *InnoDB* opens them in read-write mode because it normally assumes it is going to write to them.
+*xtrabackup* reads the source data files but does not modify them. Run *xtrabackup* as a user who can read the data files: the `mysql` user that owns them, or a user in the `mysql` group. See [Operating system user for xtrabackup](https://docs.percona.com/percona-xtrabackup/8.4/backup-os-user.md).
 
 ## Tune the OS buffers
 
@@ -6389,16 +6389,16 @@ All the invocations of xtrabackup in this documentation assume that the system u
 
 ## Connect to the server
 
-Run the following commands as root or use the sudo command.
-
-The database user used to connect to the server and its password are specified by the `--user` and `--password` option:
+Run *xtrabackup* as the operating system user that owns the server’s files. On a package installation, this user is `mysql`. See [Operating system user for xtrabackup](https://docs.percona.com/percona-xtrabackup/8.4/backup-os-user.md) for details. Use the following command:
 
 ```bash
 xtrabackup --user=DVADER --password=14MY0URF4TH3R --backup \
 --target-dir=/data/bkps/
 ```
 
-If you don’t use the `--user` option, Percona XtraBackup will assume the database user whose name is the system user executing it.
+The `--user` and `--password` options set the database user and the password for the connection.
+
+If you don’t use the `--user` option, *Percona XtraBackup* will assume the database user whose name is the system user executing it.
 
 ### Other connection options
 
@@ -6418,7 +6418,7 @@ In case of multiple server instances, the correct connection parameters (port, s
 
 ## Privileges needed
 
-Once connected to the server, in order to perform a backup you need `READ` and `EXECUTE` permissions at a filesystem level in the server’s datadir.
+Once connected to the server, in order to perform a backup you need `READ` and `EXECUTE` permissions at a filesystem level in the server’s datadir. Run *xtrabackup* as the `mysql` user or as a user in the `mysql` group to get this access. See [Operating system user for xtrabackup](https://docs.percona.com/percona-xtrabackup/8.4/backup-os-user.md).
 
 The database user needs the following privileges to back up tables or databases:
 
@@ -6525,6 +6525,140 @@ There are other ways for managing permissions, such as using PolicyKit, Extended
 See also
 
 [Connection and privileges needed](https://docs.percona.com/percona-xtrabackup/8.4/privileges.md)
+
+# Operating system user for xtrabackup
+
+Two different users take part when you run *xtrabackup*:
+
+- The database user that *xtrabackup* uses to connect to the server
+- The operating system user that runs the *xtrabackup* process and reads and writes files on disk
+
+See [Connection and privileges needed](https://docs.percona.com/percona-xtrabackup/8.4/privileges.md) for the database user.
+
+On a package installation, the `mysql` system user owns the data directory and the files in the directory. The default data directory is `/var/lib/mysql`. Other users cannot read these files. Run *xtrabackup* as the `mysql` user. The `mysql` user already has the required access. The backup files that *xtrabackup* writes belong to `mysql`. The server starts without an ownership change after `mysql` restores a backup.
+
+You do not need the `root` user to create, prepare, or restore a backup. Use `root` or `sudo` only for system operations. These operations install packages, create the backup directory, and stop and start the server.
+
+## Create the backup directory
+
+The examples store backups in `/data/backups`. *xtrabackup* creates the directory of each backup, such as `/data/backups/full`. *xtrabackup* does not create `/data/backups`. The `mysql` user must be able to write to `/data/backups`.
+
+The user that runs *xtrabackup* owns the backup files. Here, this user is `mysql`. Create `/data/backups` with `mysql` as the owner:
+
+```shell
+sudo install -d -o mysql -g mysql -m 0750 /data/backups
+```
+
+If `root` created the directory, the `mysql` user cannot write to the directory. The backup then fails with `cannot mkdir: 13 /data/backups/full/`. Change the ownership of the directory to `mysql`:
+
+```shell
+sudo chown mysql:mysql /data/backups
+```
+
+If you cannot change the ownership of the backup directory, you can run *xtrabackup* as `root`. This choice is not recommended. The backup files then belong to `root`. See [Do not run as root](#do-not-run-as-root). The operator is responsible for this choice.
+
+## Switch to the mysql user
+
+The `mysql` user has no password and no login shell. Open one shell as `mysql`. Run the *xtrabackup* commands of this documentation in that shell:
+
+```shell
+sudo -u mysql bash
+```
+
+The following commands take a backup, prepare the backup, and leave the shell:
+
+```shell
+xtrabackup --backup --target-dir=/data/backups/full
+xtrabackup --prepare --target-dir=/data/backups/full
+exit
+```
+
+To run a single command as `mysql` without a shell, add `sudo -u mysql` before the command:
+
+```shell
+sudo -u mysql xtrabackup --backup --target-dir=/data/backups/full
+```
+
+On a system without `sudo`, the `root` user can do the same with `runuser`:
+
+```shell
+runuser -u mysql -- xtrabackup --backup --target-dir=/data/backups/full
+```
+
+## Database user
+
+If you do not give the `--user` option, *xtrabackup* connects as the database user with the name of the operating system user. Here, this name is `mysql`.
+
+Create a database user named `mysql` with the privileges for a full backup. Replace `<password>` with a password:
+
+```sql
+CREATE USER 'mysql'@'localhost' IDENTIFIED BY '<password>';
+GRANT BACKUP_ADMIN, PROCESS, RELOAD, LOCK TABLES, REPLICATION CLIENT ON *.* TO 'mysql'@'localhost';
+GRANT SELECT ON performance_schema.log_status TO 'mysql'@'localhost';
+GRANT SELECT ON performance_schema.keyring_component_status TO 'mysql'@'localhost';
+GRANT SELECT ON performance_schema.replication_group_members TO 'mysql'@'localhost';
+```
+
+Pass the password with the `--password` option. See [Connection and privileges needed](https://docs.percona.com/percona-xtrabackup/8.4/privileges.md).
+
+## Run xtrabackup as a dedicated user
+
+If you prefer not to use the `mysql` user, create a dedicated system user. Assign `mysql` as the primary group of this user. This group gives read access to the server’s files. The example creates the user `xtrabackup`. The dedicated user owns `/data/backups`. The `mysql` group can read `/data/backups`. The `mysql` user can then read a backup during a restore:
+
+```shell
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin --gid mysql xtrabackup
+sudo install -d -o xtrabackup -g mysql -m 0750 /data/backups
+```
+
+Unless you give `--user`, the dedicated user connects as the database user `xtrabackup`. Create this database user as described in [Database user](#database-user).
+
+Take and prepare the backup as the dedicated user:
+
+```shell
+sudo -u xtrabackup xtrabackup --backup --target-dir=/data/backups/full
+sudo -u xtrabackup xtrabackup --prepare --target-dir=/data/backups/full
+```
+
+The data directory must allow access for the `mysql` group. The packages create the directory with mode `0750`. This mode is enough. If you restrict the mode to `0700`, the backup fails with `Can't change dir to '/var/lib/mysql' (OS errno 13 - Permission denied)`. Set the mode back to `0750`:
+
+```shell
+sudo chmod 0750 /var/lib/mysql
+```
+
+A dedicated user cannot write into the data directory. Restore the backup as the `mysql` user, not as the dedicated user:
+
+```shell
+sudo -u mysql xtrabackup --copy-back --target-dir=/data/backups/full
+```
+
+## Do not run as root
+
+If you run *xtrabackup* as `root`, `root` owns the backup files. The `mysql` user cannot read these files. The restore then must run as `root`. Run *xtrabackup* as `mysql` to avoid ownership changes.
+
+Existing backups owned by root
+
+To restore a backup that `root` owns, choose one of the following options:
+
+- Run the restore as `root`. Then change the ownership of the data directory to `mysql` before the server starts.
+
+- Change the ownership of the backup to `mysql`. Then restore the backup as `mysql`:
+
+  ```shell
+  sudo chown -R mysql:mysql /data/backups/full
+  sudo -u mysql xtrabackup --copy-back --target-dir=/data/backups/full
+  ```
+
+## When the server runs as the root user
+
+The server refuses to run as the `root` operating system user unless you start the server with `--user=root`. If you start the server this way, run *xtrabackup* and the restore as `root`. The operator is responsible for the security of this setup.
+
+See also
+
+[Connection and privileges needed](https://docs.percona.com/percona-xtrabackup/8.4/privileges.md)
+
+[Restore a backup](https://docs.percona.com/percona-xtrabackup/8.4/restore-a-backup.md)
+
+[Work with SELinux](https://docs.percona.com/percona-xtrabackup/8.4/work-with-selinux.md)
 
 # Percona Software Download instructions
 
@@ -7089,6 +7223,25 @@ The SELinux context is the following:
 The unconfined domain supports the network-facing services, which are protected by SELinux. These domains are not exposed. In this configuration, SELinux protects against remote intrusions but local intrusions, which require local access, are not confined.
 
 *Percona XtraBackup* works locally. The service is not network-facing and cannot be exploited externally. The service interacts only with the local user, who provides the parameters. *Percona XtraBackup* requires access to the `target-dir` location.
+
+## Restore under SELinux
+
+On an SELinux system, the files in the data directory carry the `mysqld_db_t` type. The server opens only files with that type. The restore method and the destination determine the label of the restored files.
+
+- `--copy-back` into the default `/var/lib/mysql` creates files that inherit the `mysqld_db_t` type from the directory. You need no extra step.
+
+- `--move-back` on the same filesystem as the data directory renames the files. The files keep the type of the backup location. The server then fails to start with a `Permission denied` error in the server log. This failure occurs although the file ownership is `mysql:mysql`. The audit log can omit the denial, because some SELinux policies hide this denial. Reset the type after a `--move-back`:
+
+  ```shell
+  sudo restorecon -Rv /var/lib/mysql
+  ```
+
+- A restore into a data directory outside `/var/lib/mysql`, such as `/data/mysql`, leaves the files with the wrong type. This result occurs with every method. The default type rule covers only `/var/lib/mysql`. Define and apply the type rule for the path of the data directory:
+
+  ```shell
+  sudo semanage fcontext -a -t mysqld_db_t "/data/mysql(/.*)?"
+  sudo restorecon -Rv /data/mysql
+  ```
 
 ## Confine XtraBackup
 
@@ -8342,7 +8495,7 @@ To create a backup, run xtrabackup with the `--backup` option. You also must spe
 
 xtrabackup does not overwrite existing files. It will fail with operating system error 17, `file exists`.
 
-The following command starts the process. Run all the commands as root or use the sudo command.
+To start the backup process, run *xtrabackup* as the `mysql` operating system user. See [Operating system user for xtrabackup](https://docs.percona.com/percona-xtrabackup/8.4/backup-os-user.md) for details. Use the following command:
 
 ```bash
 xtrabackup --backup --target-dir=/data/backups/
@@ -8387,24 +8540,19 @@ The result should look like this:
 Expected output
 
 ```text
-total 76M
--rw-r----- 1 root root  447 Oct 13 17:14 backup-my.cnf
--rw-r----- 1 root root  198 Oct 13 17:14 binlog.000004
--rw-r----- 1 root root   16 Oct 13 17:14 binlog.index
--rw-r----- 1 root root 5.6K Oct 13 17:14 ib_buffer_pool
--rw-r----- 1 root root  12M Oct 13 17:14 ibdata1
-drwxr-x--- 2 root root 4.0K Oct 13 17:14 mysql
--rw-r----- 1 root root  31M Oct 13 17:14 mysql.ibd
-drwxr-x--- 2 root root 4.0K Oct 13 17:14 performance_schema
-drwxr-x--- 2 root root 4.0K Oct 13 17:14 sys
-drwxr-x--- 2 root root 4.0K Oct 13 17:14 test
--rw-r----- 1 root root  16M Oct 13 17:14 undo_001
--rw-r----- 1 root root  16M Oct 13 17:14 undo_002
--rw-r----- 1 root root   59 Oct 13 17:14 xtrabackup_binlog_info
--rw-r----- 1 root root  134 Oct 13 17:14 xtrabackup_checkpoints
--rw-r----- 1 root root  675 Oct 13 17:14 xtrabackup_info
--rw-r----- 1 root root 3.5K Oct 13 17:14 xtrabackup_logfile
--rw-r----- 1 root root   39 Oct 13 17:14 xtrabackup_tablespaces
+total 182M
+drwx------  7 mysql mysql 4.0K Sep  6 10:19 .
+drwxrwxrwt 11 mysql mysql 4.0K Sep  6 11:05 ..
+-rw-r-----  1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
+-rw-r-----  1 mysql mysql  76M Sep  6 10:19 ibdata1
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 mysql
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 performance_schema
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 sbtest
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 test
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 world2
+-rw-r-----  1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
+-rw-r-----  1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
+-rw-r-----  1 mysql mysql  106M Sep  6 10:19 xtrabackup_logfile
 ```
 
 The backup can take a long time, depending on how large the database is. It is safe to cancel at any time, because xtrabackup does not modify the database.
@@ -9891,16 +10039,26 @@ Backup needs to be prepared before it can be restored.
 
 The restore backup procedure is the same for full, incremental, and compressed backups.
 
-Ensure you have one of the following before proceeding:
+The restore has two kinds of steps. An administrator stops and starts the server with `sudo`. These steps are system operations. The `mysql` operating system user copies the files back. This user owns the server’s files. The restored files then belong to `mysql`. The server can read these files. See [Operating system user for xtrabackup](https://docs.percona.com/percona-xtrabackup/8.4/backup-os-user.md) to switch to the `mysql` user.
 
-- Root access
-- `sudo` access — administrator privileges are required to restore files, change ownership, and manage the database service.
+1. As an administrator, stop the server. The service is named `mysql` on Debian and Ubuntu. The service is named `mysqld` on Red Hat Enterprise Linux and derivatives:
 
-For convenience, *xtrabackup* binary has the `--copy-back` option to copy the backup to the datadir of the server:
+   ```bash
+   sudo systemctl stop mysql
+   ```
 
-```shell
-xtrabackup --copy-back --target-dir=/data/backups/
-```
+1. As the `mysql` user, empty the data directory. Copy the backup to the data directory with the `--copy-back` option:
+
+   ```bash
+   find /var/lib/mysql -mindepth 1 -delete
+   xtrabackup --copy-back --target-dir=/data/backups/
+   ```
+
+1. As an administrator, start the server:
+
+   ```bash
+   sudo systemctl start mysql
+   ```
 
 If you don’t want to save your backup, you can use the `--move-back` option which will move the backed up data to the datadir.
 
@@ -9910,19 +10068,29 @@ Note
 
 The datadir must be empty before restoring the backup. Also, it’s important to note that MySQL server needs to be shut down before restore is performed. You cannot restore to a datadir of a running mysqld instance (except when importing a partial backup).
 
-An example of the rsync command to restore the backup:
+An example of the **rsync** command to restore the backup, run as the `mysql` user:
 
 ```shell
 rsync -avrP /data/backup/ /var/lib/mysql/
 ```
 
-You should check that the restored files have the correct ownership and permissions.
+### Restored files owned by another user
 
-As files’ attributes are preserved, in most cases you must change the files’ ownership to `mysql` before starting the database server, as the files are owned by the user who created the backup:
+When the restore runs as `mysql`, the restored files belong to `mysql`. The server starts without a change of ownership. If you took or restored a backup as `root`, `root` owns the files. The server runs as `mysql` and cannot read these files. As an administrator, change the ownership to `mysql` before you start the server:
 
-```shell
-chown -R mysql:mysql /var/lib/mysql
+```bash
+sudo chown -R mysql:mysql /var/lib/mysql
 ```
+
+### Restore under SELinux
+
+With `--copy-back`, *xtrabackup* creates the restored files inside the data directory. The files take the SELinux label of the data directory. You need no extra step. With `--move-back` on the same filesystem as the data directory, the files keep the label of the backup location. The server then fails to start with a `Permission denied` error in the server log. This failure occurs although the ownership is correct. Reset the label after a `--move-back`:
+
+```bash
+sudo restorecon -Rv /var/lib/mysql
+```
+
+If you restore into a data directory outside the default `/var/lib/mysql`, define its SELinux label first. See [Work with SELinux](https://docs.percona.com/percona-xtrabackup/8.4/work-with-selinux.md).
 
 ## Prepare grastate.dat for Galera cluster (Optional)
 

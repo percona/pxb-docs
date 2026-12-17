@@ -3126,6 +3126,8 @@ must be fulfilled.">
       
         
       
+        
+      
     
     
     
@@ -3308,6 +3310,34 @@ must be fulfilled.">
     
   
     Permissions needed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backup-os-user.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating system user for xtrabackup
   
 
     
@@ -6086,13 +6116,16 @@ user has the appropriate permissions, and you are providing the relevant options
 for connecting the database server - besides the options for the action to be
 performed - and the database user has adequate privileges.</p>
 <h2 id="connect-to-the-server">Connect to the server<a data-markdown-ignore class="headerlink" href="#connect-to-the-server" title="Permanent link">&para;</a></h2>
-<p>Run the following commands as root or use the sudo command.</p>
-<p>The database user used to connect to the server and its password are specified
-by the <code>--user</code> and <code>--password</code> option:</p>
+<p>Run <em>xtrabackup</em> as the operating system user that owns the server&rsquo;s files.
+On a package installation, this user is <code>mysql</code>. See
+<a href="backup-os-user.html">Operating system user for xtrabackup</a> for details.
+Use the following command:</p>
 <div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--user<span class="o">=</span>DVADER<span class="w"> </span>--password<span class="o">=</span>14MY0URF4TH3R<span class="w"> </span>--backup<span class="w"> </span><span class="se">\</span>
 --target-dir<span class="o">=</span>/data/bkps/
 </code></pre></div>
-<p>If you don’t use the <code>--user</code> option, Percona XtraBackup will assume
+<p>The <code>--user</code> and <code>--password</code> options set the database user and the password
+for the connection.</p>
+<p>If you don’t use the <code>--user</code> option, <em>Percona XtraBackup</em> will assume
 the database user whose name is the system user executing it.</p>
 <h3 id="other-connection-options">Other connection options<a data-markdown-ignore class="headerlink" href="#other-connection-options" title="Permanent link">&para;</a></h3>
 <p>According to your system, you may need to specify one or more of the following
@@ -6129,7 +6162,10 @@ the correct server.</p>
 </div>
 <h2 id="privileges-needed">Privileges needed<a data-markdown-ignore class="headerlink" href="#privileges-needed" title="Permanent link">&para;</a></h2>
 <p>Once connected to the server, in order to perform a backup you need
-<code>READ</code> and <code>EXECUTE</code> permissions at a filesystem level in the server’s datadir.</p>
+<code>READ</code> and <code>EXECUTE</code> permissions at a filesystem level in the server’s datadir.
+Run <em>xtrabackup</em> as the <code>mysql</code> user or as a user in the <code>mysql</code> group to get
+this access. See
+<a href="backup-os-user.html">Operating system user for xtrabackup</a>.</p>
 <p>The database user needs the following privileges to back up tables or databases:</p>
 <ul>
 <li>
@@ -6231,7 +6267,7 @@ of them) execute:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 30, 2026 13:56:50 UTC">January 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 10:36:59 UTC">December 17, 2026</span>
   </span>
 
     
@@ -6246,39 +6282,6 @@ of them) execute:</p>
 
     
     
-    
-      
-  <span class="md-source-file__fact">
-    
-      
-  <span class="md-icon" title="Contributors">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
-  </span>
-  <span>GitHub</span>
-
-    
-    <nav>
-      
-        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
-          
-          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
-        </a>
-      
-        <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
-          
-          <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
-        </a>
-      
-        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
-          
-          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
-        </a>
-      
-      
-      
-    </nav>
-  </span>
-
     
   </aside>
 
