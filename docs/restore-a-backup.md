@@ -39,39 +39,76 @@ xtrabackup --copy-back --target-dir=/data/backups/ --datadir=/var/lib/mysql
 
 The restore backup procedure is the same for full, incremental, and compressed backups.
 
-Ensure you have one of the following before proceeding:
+The restore has two kinds of steps. An administrator stops and starts the
+server with `sudo`. These steps are system operations. The `mysql` operating
+system user copies the files back. This user owns the server's files. The
+restored files then belong to `mysql`. The server can read these files. See
+[Operating system user for xtrabackup](backup-os-user.md) to switch to the
+`mysql` user.
 
-* Root access
+1. As an administrator, stop the server. The service is named `mysql` on
+    Debian and Ubuntu. The service is named `mysqld` on Red Hat Enterprise Linux
+    and derivatives:
 
-* `sudo` access — administrator privileges are required to restore files, change ownership, and manage the database service.
+    ```bash
+    sudo systemctl stop mysql
+    ```
 
-For convenience, *xtrabackup* binary has the `--copy-back` option to copy the backup to the datadir of the server:
+2. As the `mysql` user, empty the data directory. Copy the backup to the data
+    directory with the `--copy-back` option:
 
-```shell
-xtrabackup --copy-back --target-dir=/data/backups/
-```
+    ```bash
+    find /var/lib/mysql -mindepth 1 -delete
+    xtrabackup --copy-back --target-dir=/data/backups/
+    ```
+
+3. As an administrator, start the server:
+
+    ```bash
+    sudo systemctl start mysql
+    ```
 
 If you don’t want to save your backup, you can use the `--move-back` option which will move the backed up data to the datadir.
 
 If you don’t want to use `--copy-back` and `--move-back` options, you can also use rsync or cp to restore the files.
 
 !!! note
-   
+
     The datadir must be empty before restoring the backup. Also, it’s important to note that MySQL server needs to be shut down before restore is performed. You cannot restore to a datadir of a running mysqld instance (except when importing a partial backup).
 
-An example of the rsync command to restore the backup:
+An example of the **rsync** command to restore the backup, run as the `mysql` user:
 
 ```shell
 rsync -avrP /data/backup/ /var/lib/mysql/
 ```
 
-You should check that the restored files have the correct ownership and permissions.
+### Restored files owned by another user
 
-As files’ attributes are preserved, in most cases you must change the files’ ownership to `mysql` before starting the database server, as the files are owned by the user who created the backup:
+When the restore runs as `mysql`, the restored files belong to `mysql`. The
+server starts without a change of ownership. If you took or restored a backup
+as `root`, `root` owns the files. The server runs as `mysql` and cannot read
+these files. As an administrator, change the ownership to `mysql` before you
+start the server:
 
-```shell
-chown -R mysql:mysql /var/lib/mysql
+```bash
+sudo chown -R mysql:mysql /var/lib/mysql
 ```
+
+### Restore under SELinux
+
+With `--copy-back`, *xtrabackup* creates the restored files inside the data
+directory. The files take the SELinux label of the data directory. You need no
+extra step. With `--move-back` on the same filesystem as the data directory,
+the files keep the label of the backup location. The server then fails to
+start with a `Permission denied` error in the server log. This failure occurs
+although the ownership is correct. Reset the label after a `--move-back`:
+
+```bash
+sudo restorecon -Rv /var/lib/mysql
+```
+
+If you restore into a data directory outside the default `/var/lib/mysql`,
+define its SELinux label first. See [Work with SELinux](work-with-selinux.md).
 
 ## Prepare grastate.dat for Galera cluster (Optional)
 
