@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="assets/mysql-fav.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -98,7 +98,7 @@
     
       <link rel="stylesheet" href="css/kapa.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
   
@@ -107,7 +107,7 @@
   
   
 
-<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-J4J70BNH0G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-J4J70BNH0G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-J4J70BNH0G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-J4J70BNH0G"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-J4J70BNH0G",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-J4J70BNH0G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
   
     <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
   
@@ -2968,6 +2968,8 @@
       
         
       
+        
+      
     
     
     
@@ -3079,6 +3081,34 @@
     
   
     Permissions needed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backup-os-user.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating system user for xtrabackup
   
 
     
@@ -5933,7 +5963,9 @@ does
 exist and is empty, xtrabackup succeeds.</p>
 <p>xtrabackup does not overwrite existing files. It will fail with operating
 system error 17, <code>file exists</code>.</p>
-<p>The following command starts the process. Run all the commands as root or use the sudo command.</p>
+<p>To start the backup process, run <em>xtrabackup</em> as the <code>mysql</code> operating system
+user. See <a href="backup-os-user.html">Operating system user for xtrabackup</a> for details.
+Use the following command:</p>
 <div class="language-bash highlight"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/
 </code></pre></div>
 <p>This operation stores the backup at <code>/data/backups/</code>. If you specify a
@@ -5968,24 +6000,19 @@ log files.</p>
 <p>The result should look like this:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight"><pre><span></span><code>total 76M
--rw-r----- 1 root root  452 Oct 13 17:23 backup-my.cnf
--rw-r----- 1 root root  198 Oct 13 17:23 binlog.000004
--rw-r----- 1 root root   16 Oct 13 17:23 binlog.index
--rw-r----- 1 root root 5.7K Oct 13 17:23 ib_buffer_pool
--rw-r----- 1 root root  12M Oct 13 17:23 ibdata1
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 mysql
--rw-r----- 1 root root  31M Oct 13 17:23 mysql.ibd
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 performance_schema
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 sys
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 test
--rw-r----- 1 root root  16M Oct 13 17:23 undo_001
--rw-r----- 1 root root  16M Oct 13 17:23 undo_002
--rw-r----- 1 root root   59 Oct 13 17:23 xtrabackup_binlog_info
--rw-r----- 1 root root  134 Oct 13 17:23 xtrabackup_checkpoints
--rw-r----- 1 root root  676 Oct 13 17:23 xtrabackup_info
--rw-r----- 1 root root 3.5K Oct 13 17:23 xtrabackup_logfile
--rw-r----- 1 root root   39 Oct 13 17:23 xtrabackup_tablespaces
+<div class="language-text no-copy highlight"><pre><span></span><code>total 182M
+drwx------  7 mysql mysql 4.0K Sep  6 10:19 .
+drwxrwxrwt 11 mysql mysql 4.0K Sep  6 11:05 ..
+-rw-r-----  1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
+-rw-r-----  1 mysql mysql  76M Sep  6 10:19 ibdata1
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 mysql
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 performance_schema
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 sbtest
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 test
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 world2
+-rw-r-----  1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
+-rw-r-----  1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
+-rw-r-----  1 mysql mysql  106M Sep  6 10:19 xtrabackup_logfile
 </code></pre></div>
 </details>
 <p>The backup can take a long time, depending on how large the database is. It is safe to cancel at any time, because xtrabackup does not modify the database.</p>
@@ -6013,7 +6040,7 @@ drwxr-x--- 2 root root 4.0K Oct 13 17:23 test
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 15, 2026 15:48:39 UTC">October 15, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 11:35:55 UTC">December 21, 2026</span>
   </span>
 
     
@@ -6041,9 +6068,9 @@ drwxr-x--- 2 root root 4.0K Oct 13 17:23 test
     
     <nav>
       
-        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
+        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
           
-          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
+          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
         </a>
       
         <a href="https://github.com/web-flow" class="md-author" title="@web-flow">
@@ -6051,9 +6078,9 @@ drwxr-x--- 2 root root 4.0K Oct 13 17:23 test
           <img src="https://avatars.githubusercontent.com/u/19864447?v=4&size=72" alt="web-flow">
         </a>
       
-        <a href="https://github.com/patrickbirch" class="md-author" title="@patrickbirch">
+        <a href="https://github.com/alina-derkach-oaza" class="md-author" title="@alina-derkach-oaza">
           
-          <img src="https://avatars.githubusercontent.com/u/48594400?v=4&size=72" alt="patrickbirch">
+          <img src="https://avatars.githubusercontent.com/u/81975178?v=4&size=72" alt="alina-derkach-oaza">
         </a>
       
       

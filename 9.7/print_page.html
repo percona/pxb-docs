@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="assets/mysql-fav.svg">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -94,7 +94,7 @@
     
       <link rel="stylesheet" href="css/kapa.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
   
@@ -103,7 +103,7 @@
   
   
 
-<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-J4J70BNH0G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-J4J70BNH0G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-J4J70BNH0G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-J4J70BNH0G"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-J4J70BNH0G",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-J4J70BNH0G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
   
     <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
   
@@ -2964,6 +2964,8 @@
       
         
       
+        
+      
     
     
     
@@ -3075,6 +3077,34 @@
     
   
     Permissions needed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backup-os-user.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating system user for xtrabackup
   
 
     
@@ -10784,12 +10814,10 @@ xtrabackup<span class="w"> </span>--copy-back<span class="w"> </span>--target-di
 <p>This page contains notes on various internal aspects of the <em>xtrabackup</em> tool&rsquo;s
 operation.</p>
 <h2 aria-level="4" id="xtrabackup-implementation-details-file-permissions">File permissions<a class="headerlink" href="#xtrabackup-implementation-details-file-permissions" title="Permanent link">&para;</a></h2>
-<p><em>xtrabackup</em> opens the source data files in read-write mode, although it does
-not modify the files. This means that you must run <em>xtrabackup</em> as a user who
-has permission to write the data files. The reason for opening the files in
-read-write mode is that <em>xtrabackup</em> uses the embedded <em>InnoDB</em> libraries to
-open and read the files, and <em>InnoDB</em> opens them in read-write mode because it
-normally assumes it is going to write to them.</p>
+<p><em>xtrabackup</em> reads the source data files but does not modify them. Run
+<em>xtrabackup</em> as a user who can read the data files: the <code>mysql</code> user that owns
+them, or a user in the <code>mysql</code> group. See
+<a href="#backup-os-user">Operating system user for xtrabackup</a>.</p>
 <h2 aria-level="4" id="xtrabackup-implementation-details-tune-the-os-buffers">Tune the OS buffers<a class="headerlink" href="#xtrabackup-implementation-details-tune-the-os-buffers" title="Permanent link">&para;</a></h2>
 <p>Because <em>xtrabackup</em> reads large amounts of data from the filesystem, it uses
 <code>posix_fadvise()</code> where possible, to instruct the operating system not to try
@@ -13064,13 +13092,16 @@ user has the appropriate permissions, and you are providing the relevant options
 for connecting the database server - besides the options for the action to be
 performed - and the database user has adequate privileges.</p>
 <h2 aria-level="4" id="privileges-connect-to-the-server">Connect to the server<a class="headerlink" href="#privileges-connect-to-the-server" title="Permanent link">&para;</a></h2>
-<p>Run the following commands as root or use the sudo command.</p>
-<p>The database user used to connect to the server and its password are specified
-by the <code>--user</code> and <code>--password</code> option:</p>
+<p>Run <em>xtrabackup</em> as the operating system user that owns the server&rsquo;s files.
+On a package installation, this user is <code>mysql</code>. See
+<a href="#backup-os-user">Operating system user for xtrabackup</a> for details.
+Use the following command:</p>
 <div class="language-bash highlight" id="privileges-__highlight_1"><pre><span></span><code>xtrabackup<span class="w"> </span>--user<span class="o">=</span>DVADER<span class="w"> </span>--password<span class="o">=</span>14MY0URF4TH3R<span class="w"> </span>--backup<span class="w"> </span><span class="se">\</span>
 --target-dir<span class="o">=</span>/data/bkps/
 </code></pre></div>
-<p>If you don’t use the <code>--user</code> option, Percona XtraBackup will assume
+<p>The <code>--user</code> and <code>--password</code> options set the database user and the password
+for the connection.</p>
+<p>If you don’t use the <code>--user</code> option, <em>Percona XtraBackup</em> will assume
 the database user whose name is the system user executing it.</p>
 <h3 aria-level="5" id="privileges-other-connection-options">Other connection options<a class="headerlink" href="#privileges-other-connection-options" title="Permanent link">&para;</a></h3>
 <p>According to your system, you may need to specify one or more of the following
@@ -13107,7 +13138,10 @@ the correct server.</p>
 </div>
 <h2 aria-level="4" id="privileges-privileges-needed">Privileges needed<a class="headerlink" href="#privileges-privileges-needed" title="Permanent link">&para;</a></h2>
 <p>Once connected to the server, in order to perform a backup you need
-<code>READ</code> and <code>EXECUTE</code> permissions at a filesystem level in the server’s datadir.</p>
+<code>READ</code> and <code>EXECUTE</code> permissions at a filesystem level in the server’s datadir.
+Run <em>xtrabackup</em> as the <code>mysql</code> user or as a user in the <code>mysql</code> group to get
+this access. See
+<a href="#backup-os-user">Operating system user for xtrabackup</a>.</p>
 <p>The database user needs the following privileges to back up tables or databases:</p>
 <ul>
 <li>
@@ -13236,7 +13270,134 @@ access. You should check them in that case.</p>
 <div class="admonition admonition">
 <p class="admonition-title">See also</p>
 <p><a href="#privileges">Connection and privileges needed</a></p>
-</div></section><section class="print-page" id="download-instructions" heading-number="8.2.4"><h1 aria-level="3" id="download-instructions-percona-software-download-instructions">Percona Software Download instructions<a class="headerlink" href="#download-instructions-percona-software-download-instructions" title="Permanent link">&para;</a></h1>
+</div></section><section class="print-page" id="backup-os-user" heading-number="8.2.4"><h1 aria-level="3" id="backup-os-user-operating-system-user-for-xtrabackup">Operating system user for xtrabackup<a class="headerlink" href="#backup-os-user-operating-system-user-for-xtrabackup" title="Permanent link">&para;</a></h1>
+<p>Two different users take part when you run <em>xtrabackup</em>:</p>
+<ul>
+<li>
+<p>The database user that <em>xtrabackup</em> uses to connect to the server</p>
+</li>
+<li>
+<p>The operating system user that runs the <em>xtrabackup</em> process and reads
+and writes files on disk</p>
+</li>
+</ul>
+<p>See <a href="#privileges">Connection and privileges needed</a> for the database user.</p>
+<p>On a package installation, the <code>mysql</code> system user owns the data directory and
+the files in the directory. The default data directory is <code>/var/lib/mysql</code>.
+Other users cannot read these files. Run <em>xtrabackup</em> as the <code>mysql</code> user.
+The <code>mysql</code> user already has the required access. The backup files that
+<em>xtrabackup</em> writes belong to <code>mysql</code>. The server starts without an ownership
+change after <code>mysql</code> restores a backup.</p>
+<p>You do not need the <code>root</code> user to create, prepare, or restore a backup.
+Use <code>root</code> or <code>sudo</code> only for system operations. These operations install
+packages, create the backup directory, and stop and start the server.</p>
+<h2 aria-level="4" id="backup-os-user-create-the-backup-directory">Create the backup directory<a class="headerlink" href="#backup-os-user-create-the-backup-directory" title="Permanent link">&para;</a></h2>
+<p>The examples store backups in <code>/data/backups</code>. <em>xtrabackup</em> creates the
+directory of each backup, such as <code>/data/backups/full</code>. <em>xtrabackup</em> does not
+create <code>/data/backups</code>. The <code>mysql</code> user must be able to write to
+<code>/data/backups</code>.</p>
+<p>The user that runs <em>xtrabackup</em> owns the backup files. Here, this user is
+<code>mysql</code>. Create <code>/data/backups</code> with <code>mysql</code> as the owner:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_1"><pre><span></span><code>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>mysql<span class="w"> </span>-g<span class="w"> </span>mysql<span class="w"> </span>-m<span class="w"> </span><span class="m">0750</span><span class="w"> </span>/data/backups
+</code></pre></div>
+<p>If <code>root</code> created the directory, the <code>mysql</code> user cannot write to the
+directory. The backup then fails with <code>cannot mkdir: 13 /data/backups/full/</code>.
+Change the ownership of the directory to <code>mysql</code>:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_2"><pre><span></span><code>sudo<span class="w"> </span>chown<span class="w"> </span>mysql:mysql<span class="w"> </span>/data/backups
+</code></pre></div>
+<p>If you cannot change the ownership of the backup directory, you can run
+<em>xtrabackup</em> as <code>root</code>. This choice is not recommended. The backup files then
+belong to <code>root</code>. See <a href="#backup-os-user-do-not-run-as-root">Do not run as root</a>. The operator
+is responsible for this choice.</p>
+<h2 aria-level="4" id="backup-os-user-switch-to-the-mysql-user">Switch to the mysql user<a class="headerlink" href="#backup-os-user-switch-to-the-mysql-user" title="Permanent link">&para;</a></h2>
+<p>The <code>mysql</code> user has no password and no login shell. Open one shell as <code>mysql</code>.
+Run the <em>xtrabackup</em> commands of this documentation in that shell:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_3"><pre><span></span><code>sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>bash
+</code></pre></div>
+<p>The following commands take a backup, prepare the backup, and leave the shell:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_4"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+xtrabackup<span class="w"> </span>--prepare<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+<span class="nb">exit</span>
+</code></pre></div>
+<p>To run a single command as <code>mysql</code> without a shell, add <code>sudo -u mysql</code> before
+the command:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_5"><pre><span></span><code>sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+</code></pre></div>
+<p>On a system without <code>sudo</code>, the <code>root</code> user can do the same with <code>runuser</code>:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_6"><pre><span></span><code>runuser<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>--<span class="w"> </span>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+</code></pre></div>
+<h2 aria-level="4" id="backup-os-user-database-user">Database user<a class="headerlink" href="#backup-os-user-database-user" title="Permanent link">&para;</a></h2>
+<p>If you do not give the <code>--user</code> option, <em>xtrabackup</em> connects as the database
+user with the name of the operating system user. Here, this name is <code>mysql</code>.</p>
+<p>Create a database user named <code>mysql</code> with the privileges for a full backup.
+Replace <code>&lt;password&gt;</code> with a password:</p>
+<div class="language-sql highlight" id="backup-os-user-__highlight_7"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'mysql'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'&lt;password&gt;'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="n">BACKUP_ADMIN</span><span class="p">,</span><span class="w"> </span><span class="n">PROCESS</span><span class="p">,</span><span class="w"> </span><span class="n">RELOAD</span><span class="p">,</span><span class="w"> </span><span class="k">LOCK</span><span class="w"> </span><span class="n">TABLES</span><span class="p">,</span><span class="w"> </span><span class="n">REPLICATION</span><span class="w"> </span><span class="n">CLIENT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="o">*</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'mysql'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">log_status</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'mysql'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">keyring_component_status</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'mysql'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">performance_schema</span><span class="p">.</span><span class="n">replication_group_members</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'mysql'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+</code></pre></div>
+<p>Pass the password with the <code>--password</code> option. See
+<a href="#privileges">Connection and privileges needed</a>.</p>
+<h2 aria-level="4" id="backup-os-user-run-xtrabackup-as-a-dedicated-user">Run xtrabackup as a dedicated user<a class="headerlink" href="#backup-os-user-run-xtrabackup-as-a-dedicated-user" title="Permanent link">&para;</a></h2>
+<p>If you prefer not to use the <code>mysql</code> user, create a dedicated system user.
+Assign <code>mysql</code> as the primary group of this user. This group gives read access
+to the server&rsquo;s files. The example creates the user <code>xtrabackup</code>. The
+dedicated user owns <code>/data/backups</code>. The <code>mysql</code> group can read
+<code>/data/backups</code>. The <code>mysql</code> user can then read a backup during a restore:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_8"><pre><span></span><code>sudo<span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--no-create-home<span class="w"> </span>--shell<span class="w"> </span>/usr/sbin/nologin<span class="w"> </span>--gid<span class="w"> </span>mysql<span class="w"> </span>xtrabackup
+sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>xtrabackup<span class="w"> </span>-g<span class="w"> </span>mysql<span class="w"> </span>-m<span class="w"> </span><span class="m">0750</span><span class="w"> </span>/data/backups
+</code></pre></div>
+<p>Unless you give <code>--user</code>, the dedicated user connects as the database user
+<code>xtrabackup</code>. Create this database user as described in
+<a href="#backup-os-user-database-user">Database user</a>.</p>
+<p>Take and prepare the backup as the dedicated user:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_9"><pre><span></span><code>sudo<span class="w"> </span>-u<span class="w"> </span>xtrabackup<span class="w"> </span>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+sudo<span class="w"> </span>-u<span class="w"> </span>xtrabackup<span class="w"> </span>xtrabackup<span class="w"> </span>--prepare<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+</code></pre></div>
+<p>The data directory must allow access for the <code>mysql</code> group. The packages
+create the directory with mode <code>0750</code>. This mode is enough. If you restrict
+the mode to <code>0700</code>, the backup fails with
+<code>Can't change dir to '/var/lib/mysql' (OS errno 13 - Permission denied)</code>.
+Set the mode back to <code>0750</code>:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_10"><pre><span></span><code>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">0750</span><span class="w"> </span>/var/lib/mysql
+</code></pre></div>
+<p>A dedicated user cannot write into the data directory. Restore the backup as
+the <code>mysql</code> user, not as the dedicated user:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_11"><pre><span></span><code>sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>xtrabackup<span class="w"> </span>--copy-back<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+</code></pre></div>
+<h2 aria-level="4" id="backup-os-user-do-not-run-as-root">Do not run as root<a class="headerlink" href="#backup-os-user-do-not-run-as-root" title="Permanent link">&para;</a></h2>
+<p>If you run <em>xtrabackup</em> as <code>root</code>, <code>root</code> owns the backup files. The <code>mysql</code>
+user cannot read these files. The restore then must run as <code>root</code>. Run
+<em>xtrabackup</em> as <code>mysql</code> to avoid ownership changes.</p>
+<div class="admonition warning">
+<p class="admonition-title">Existing backups owned by root</p>
+<p>To restore a backup that <code>root</code> owns, choose one of the following options:</p>
+<ul>
+<li>
+<p>Run the restore as <code>root</code>. Then change the ownership of the data
+directory to <code>mysql</code> before the server starts.</p>
+</li>
+<li>
+<p>Change the ownership of the backup to <code>mysql</code>. Then restore the backup
+as <code>mysql</code>:</p>
+<div class="language-shell highlight" id="backup-os-user-__highlight_12"><pre><span></span><code>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>mysql:mysql<span class="w"> </span>/data/backups/full
+sudo<span class="w"> </span>-u<span class="w"> </span>mysql<span class="w"> </span>xtrabackup<span class="w"> </span>--copy-back<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/full
+</code></pre></div>
+</li>
+</ul>
+</div>
+<h2 aria-level="4" id="backup-os-user-when-the-server-runs-as-the-root-user">When the server runs as the root user<a class="headerlink" href="#backup-os-user-when-the-server-runs-as-the-root-user" title="Permanent link">&para;</a></h2>
+<p>The server refuses to run as the <code>root</code> operating system user unless you start
+the server with <code>--user=root</code>. If you start the server this way, run
+<em>xtrabackup</em> and the restore as <code>root</code>. The operator is responsible for the
+security of this setup.</p>
+<div class="admonition admonition">
+<p class="admonition-title">See also</p>
+<p><a href="#privileges">Connection and privileges needed</a></p>
+<p><a href="#restore-a-backup">Restore a backup</a></p>
+<p><a href="#work-with-selinux">Work with SELinux</a></p>
+</div></section><section class="print-page" id="download-instructions" heading-number="8.2.5"><h1 aria-level="3" id="download-instructions-percona-software-download-instructions">Percona Software Download instructions<a class="headerlink" href="#download-instructions-percona-software-download-instructions" title="Permanent link">&para;</a></h1>
 <h2 aria-level="4" id="download-instructions-select-the-software">Select the software<a class="headerlink" href="#download-instructions-select-the-software" title="Permanent link">&para;</a></h2>
 <p>Do the following steps to select the software:</p>
 <ol>
@@ -13817,6 +13978,35 @@ Complete!
 </ul>
 <p>The unconfined domain supports the network-facing services, which are protected by SELinux. These domains are not exposed. In this configuration, SELinux protects against remote intrusions but local intrusions, which require local access, are not confined.</p>
 <p><em>Percona XtraBackup</em> works locally. The service is not network-facing and cannot be exploited externally. The service interacts only with the local user, who provides the parameters. <em>Percona XtraBackup</em> requires access to the <code>target-dir</code> location.</p>
+<h2 aria-level="4" id="work-with-selinux-restore-under-selinux">Restore under SELinux<a class="headerlink" href="#work-with-selinux-restore-under-selinux" title="Permanent link">&para;</a></h2>
+<p>On an SELinux system, the files in the data directory carry the <code>mysqld_db_t</code>
+type. The server opens only files with that type. The restore method and the
+destination determine the label of the restored files.</p>
+<ul>
+<li>
+<p><code>--copy-back</code> into the default <code>/var/lib/mysql</code> creates files that
+inherit the <code>mysqld_db_t</code> type from the directory. You need no extra step.</p>
+</li>
+<li>
+<p><code>--move-back</code> on the same filesystem as the data directory renames the
+files. The files keep the type of the backup location. The server then fails to
+start with a <code>Permission denied</code> error in the server log. This failure occurs
+although the file ownership is <code>mysql:mysql</code>. The audit log can omit the
+denial, because some SELinux policies hide this denial. Reset the type after
+a <code>--move-back</code>:</p>
+<div class="language-shell highlight" id="work-with-selinux-__highlight_3"><pre><span></span><code>sudo<span class="w"> </span>restorecon<span class="w"> </span>-Rv<span class="w"> </span>/var/lib/mysql
+</code></pre></div>
+</li>
+<li>
+<p>A restore into a data directory outside <code>/var/lib/mysql</code>, such as
+<code>/data/mysql</code>, leaves the files with the wrong type. This result occurs with
+every method. The default type rule covers only <code>/var/lib/mysql</code>. Define and
+apply the type rule for the path of the data directory:</p>
+<div class="language-shell highlight" id="work-with-selinux-__highlight_4"><pre><span></span><code>sudo<span class="w"> </span>semanage<span class="w"> </span>fcontext<span class="w"> </span>-a<span class="w"> </span>-t<span class="w"> </span>mysqld_db_t<span class="w"> </span><span class="s2">"/data/mysql(/.*)?"</span>
+sudo<span class="w"> </span>restorecon<span class="w"> </span>-Rv<span class="w"> </span>/data/mysql
+</code></pre></div>
+</li>
+</ul>
 <h2 aria-level="4" id="work-with-selinux-confine-xtrabackup">Confine XtraBackup<a class="headerlink" href="#work-with-selinux-confine-xtrabackup" title="Permanent link">&para;</a></h2>
 <p>You can modify your security configuration to confine <em>Percona XtraBackup</em>. The first question is where to store the backup files. The service requires read and write access to the selected location.</p>
 <p>You can use either of the following methods:</p>
@@ -13831,37 +14021,37 @@ Complete!
 <p>The first option opens the entire system to read and write. Select the second option to harden your security.</p>
 <h2 aria-level="4" id="work-with-selinux-install-selinux-tools">Install SELinux tools<a class="headerlink" href="#work-with-selinux-install-selinux-tools" title="Permanent link">&para;</a></h2>
 <p>To work with policies, you must install the SELinux tools. To find which package provides the <code>semanage</code> command and install the package. The following is an example on CentOS 7.</p>
-<p><div class="language-shell highlight" id="work-with-selinux-__highlight_3"><pre><span></span><code>yum<span class="w"> </span>provides<span class="w"> </span>*bin/semanage
+<p><div class="language-shell highlight" id="work-with-selinux-__highlight_5"><pre><span></span><code>yum<span class="w"> </span>provides<span class="w"> </span>*bin/semanage
 </code></pre></div>
 The result should list the packages.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="work-with-selinux-__highlight_4"><pre><span></span><code>...
+<div class="language-text no-copy highlight" id="work-with-selinux-__highlight_6"><pre><span></span><code>...
 policycoreutils-python-2.5-34.el7.x86_64 : SELinux policy core python utilities
 ...
 </code></pre></div>
 </details>
 <p>To install missing packages, run the following:</p>
-<div class="language-shell highlight" id="work-with-selinux-__highlight_5"><pre><span></span><code>sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>policycoreutils-python
+<div class="language-shell highlight" id="work-with-selinux-__highlight_7"><pre><span></span><code>sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>policycoreutils-python
 </code></pre></div>
 <p>The following is an example on CentOS 8:</p>
-<p><div class="language-shell highlight" id="work-with-selinux-__highlight_6"><pre><span></span><code>yum<span class="w"> </span>provides<span class="w"> </span>*bin/semanage
+<p><div class="language-shell highlight" id="work-with-selinux-__highlight_8"><pre><span></span><code>yum<span class="w"> </span>provides<span class="w"> </span>*bin/semanage
 </code></pre></div>
 The result should list the missing packages.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="work-with-selinux-__highlight_7"><pre><span></span><code>...
+<div class="language-text no-copy highlight" id="work-with-selinux-__highlight_9"><pre><span></span><code>...
 policycoreutils-python-utils-2.8-16.1.el8.noarch : SELinux policy core python utilities
 </code></pre></div>
 </details>
 <p>Run the following to install the missing packages: </p>
-<div class="language-shell highlight" id="work-with-selinux-__highlight_8"><pre><span></span><code>sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>policycoreutils-python-utils
+<div class="language-shell highlight" id="work-with-selinux-__highlight_10"><pre><span></span><code>sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>policycoreutils-python-utils
 </code></pre></div>
 <h2 aria-level="4" id="work-with-selinux-create-a-policy">Create a policy<a class="headerlink" href="#work-with-selinux-create-a-policy" title="Permanent link">&para;</a></h2>
 <p>Use a modular approach to create an SELinux policy. Create a policy module to manage XtraBackup. You must create a <code>.te</code> file for type enforcement, and an optional <code>.fc</code> file for the file contexts.</p>
 <p>Use <code>$ ps -efZ | grep xtrabackup</code> to verify the service is not confined by SELinux.</p>
 <p>Create the <code>xtrabackup.fc</code> file and add content. This file defines the security contexts.</p>
-<div class="language-text highlight" id="work-with-selinux-__highlight_9"><pre><span></span><code>/usr/bin/xtrabackup    -- gen_context(system_u:object_r:xtrabackup_exec_t,s0)
+<div class="language-text highlight" id="work-with-selinux-__highlight_11"><pre><span></span><code>/usr/bin/xtrabackup    -- gen_context(system_u:object_r:xtrabackup_exec_t,s0)
 /usr/bin/xbcrypt    -- gen_context(system_u:object_r:xtrabackup_exec_t,s0)
 /usr/bin/xbstream    -- gen_context(system_u:object_r:xtrabackup_exec_t,s0)
 /usr/bin/xbcloud    -- gen_context(system_u:object_r:xtrabackup_exec_t,s0)
@@ -13878,16 +14068,16 @@ policycoreutils-python-utils-2.8-16.1.el8.noarch : SELinux policy core python ut
 <p>In the file, the sections in bold should be modified for your system. The fc file can also be downloaded from the same location.</p>
 </div>
 <p>Compile the policy module:</p>
-<div class="language-shell highlight" id="work-with-selinux-__highlight_10"><pre><span></span><code>make<span class="w"> </span>-f<span class="w"> </span>/usr/share/selinux/devel/Makefile<span class="w"> </span>xtrabackup.pp
+<div class="language-shell highlight" id="work-with-selinux-__highlight_12"><pre><span></span><code>make<span class="w"> </span>-f<span class="w"> </span>/usr/share/selinux/devel/Makefile<span class="w"> </span>xtrabackup.pp
 </code></pre></div>
 <p>Install the module:</p>
-<div class="language-shell highlight" id="work-with-selinux-__highlight_11"><pre><span></span><code>semodule<span class="w"> </span>-i<span class="w"> </span>xtrabackup.pp
+<div class="language-shell highlight" id="work-with-selinux-__highlight_13"><pre><span></span><code>semodule<span class="w"> </span>-i<span class="w"> </span>xtrabackup.pp
 </code></pre></div>
 <p>Tag the PXB binaries with the proper SELinux tags, such as <code>xtrabackup_exec_t</code>.</p>
-<div class="language-shell highlight" id="work-with-selinux-__highlight_12"><pre><span></span><code>restorecon<span class="w"> </span>-v<span class="w"> </span>/usr/bin/*
+<div class="language-shell highlight" id="work-with-selinux-__highlight_14"><pre><span></span><code>restorecon<span class="w"> </span>-v<span class="w"> </span>/usr/bin/*
 </code></pre></div>
 <p>If you store your backups at <code>/backups</code>, restore the tag in that location:</p>
-<div class="language-shell highlight" id="work-with-selinux-__highlight_13"><pre><span></span><code>restorecon<span class="w"> </span>-v<span class="w"> </span>/backups
+<div class="language-shell highlight" id="work-with-selinux-__highlight_15"><pre><span></span><code>restorecon<span class="w"> </span>-v<span class="w"> </span>/backups
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -14341,7 +14531,9 @@ does
 exist and is empty, xtrabackup succeeds.</p>
 <p>xtrabackup does not overwrite existing files. It will fail with operating
 system error 17, <code>file exists</code>.</p>
-<p>The following command starts the process. Run all the commands as root or use the sudo command.</p>
+<p>To start the backup process, run <em>xtrabackup</em> as the <code>mysql</code> operating system
+user. See <a href="#backup-os-user">Operating system user for xtrabackup</a> for details.
+Use the following command:</p>
 <div class="language-bash highlight" id="create-full-backup-__highlight_3"><pre><span></span><code>xtrabackup<span class="w"> </span>--backup<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/
 </code></pre></div>
 <p>This operation stores the backup at <code>/data/backups/</code>. If you specify a
@@ -14376,24 +14568,19 @@ log files.</p>
 <p>The result should look like this:</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text no-copy highlight" id="create-full-backup-__highlight_6"><pre><span></span><code>total 76M
--rw-r----- 1 root root  452 Oct 13 17:23 backup-my.cnf
--rw-r----- 1 root root  198 Oct 13 17:23 binlog.000004
--rw-r----- 1 root root   16 Oct 13 17:23 binlog.index
--rw-r----- 1 root root 5.7K Oct 13 17:23 ib_buffer_pool
--rw-r----- 1 root root  12M Oct 13 17:23 ibdata1
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 mysql
--rw-r----- 1 root root  31M Oct 13 17:23 mysql.ibd
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 performance_schema
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 sys
-drwxr-x--- 2 root root 4.0K Oct 13 17:23 test
--rw-r----- 1 root root  16M Oct 13 17:23 undo_001
--rw-r----- 1 root root  16M Oct 13 17:23 undo_002
--rw-r----- 1 root root   59 Oct 13 17:23 xtrabackup_binlog_info
--rw-r----- 1 root root  134 Oct 13 17:23 xtrabackup_checkpoints
--rw-r----- 1 root root  676 Oct 13 17:23 xtrabackup_info
--rw-r----- 1 root root 3.5K Oct 13 17:23 xtrabackup_logfile
--rw-r----- 1 root root   39 Oct 13 17:23 xtrabackup_tablespaces
+<div class="language-text no-copy highlight" id="create-full-backup-__highlight_6"><pre><span></span><code>total 182M
+drwx------  7 mysql mysql 4.0K Sep  6 10:19 .
+drwxrwxrwt 11 mysql mysql 4.0K Sep  6 11:05 ..
+-rw-r-----  1 mysql mysql  387 Sep  6 10:19 backup-my.cnf
+-rw-r-----  1 mysql mysql  76M Sep  6 10:19 ibdata1
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 mysql
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 performance_schema
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 sbtest
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 test
+drwx------  2 mysql mysql 4.0K Sep  6 10:19 world2
+-rw-r-----  1 mysql mysql  116 Sep  6 10:19 xtrabackup_checkpoints
+-rw-r-----  1 mysql mysql  433 Sep  6 10:19 xtrabackup_info
+-rw-r-----  1 mysql mysql  106M Sep  6 10:19 xtrabackup_logfile
 </code></pre></div>
 </details>
 <p>The backup can take a long time, depending on how large the database is. It is safe to cancel at any time, because xtrabackup does not modify the database.</p>
@@ -15429,31 +15616,61 @@ files. During the prepare phase, xtrabackup removes entries for tables that were
 <p>Backup needs to be prepared before it can be restored.</p>
 </div>
 <p>The restore backup procedure is the same for full, incremental, and compressed backups.</p>
-<p>Ensure you have one of the following before proceeding:</p>
-<ul>
+<p>The restore has two kinds of steps. An administrator stops and starts the
+server with <code>sudo</code>. These steps are system operations. The <code>mysql</code> operating
+system user copies the files back. This user owns the server&rsquo;s files. The
+restored files then belong to <code>mysql</code>. The server can read these files. See
+<a href="#backup-os-user">Operating system user for xtrabackup</a> to switch to the
+<code>mysql</code> user.</p>
+<ol>
 <li>
-<p>Root access</p>
-</li>
-<li>
-<p><code>sudo</code> access — administrator privileges are required to restore files, change ownership, and manage the database service.</p>
-</li>
-</ul>
-<p>For convenience, <em>xtrabackup</em> binary has the <code>--copy-back</code> option to copy the backup to the datadir of the server:</p>
-<div class="language-shell highlight" id="restore-a-backup-__highlight_5"><pre><span></span><code>xtrabackup<span class="w"> </span>--copy-back<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/
+<p>As an administrator, stop the server. The service is named <code>mysql</code> on
+    Debian and Ubuntu. The service is named <code>mysqld</code> on Red Hat Enterprise Linux
+    and derivatives:</p>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_5"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>mysql
 </code></pre></div>
+</li>
+<li>
+<p>As the <code>mysql</code> user, empty the data directory. Copy the backup to the data
+    directory with the <code>--copy-back</code> option:</p>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_6"><pre><span></span><code>find<span class="w"> </span>/var/lib/mysql<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-delete
+xtrabackup<span class="w"> </span>--copy-back<span class="w"> </span>--target-dir<span class="o">=</span>/data/backups/
+</code></pre></div>
+</li>
+<li>
+<p>As an administrator, start the server:</p>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_7"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>mysql
+</code></pre></div>
+</li>
+</ol>
 <p>If you don’t want to save your backup, you can use the <code>--move-back</code> option which will move the backed up data to the datadir.</p>
 <p>If you don’t want to use <code>--copy-back</code> and <code>--move-back</code> options, you can also use rsync or cp to restore the files.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The datadir must be empty before restoring the backup. Also, it’s important to note that MySQL server needs to be shut down before restore is performed. You cannot restore to a datadir of a running mysqld instance (except when importing a partial backup).</p>
 </div>
-<p>An example of the rsync command to restore the backup:</p>
-<div class="language-shell highlight" id="restore-a-backup-__highlight_6"><pre><span></span><code>rsync<span class="w"> </span>-avrP<span class="w"> </span>/data/backup/<span class="w"> </span>/var/lib/mysql/
+<p>An example of the <strong>rsync</strong> command to restore the backup, run as the <code>mysql</code> user:</p>
+<div class="language-shell highlight" id="restore-a-backup-__highlight_8"><pre><span></span><code>rsync<span class="w"> </span>-avrP<span class="w"> </span>/data/backup/<span class="w"> </span>/var/lib/mysql/
 </code></pre></div>
-<p>You should check that the restored files have the correct ownership and permissions.</p>
-<p>As files’ attributes are preserved, in most cases you must change the files’ ownership to <code>mysql</code> before starting the database server, as the files are owned by the user who created the backup:</p>
-<div class="language-shell highlight" id="restore-a-backup-__highlight_7"><pre><span></span><code>chown<span class="w"> </span>-R<span class="w"> </span>mysql:mysql<span class="w"> </span>/var/lib/mysql
+<h3 aria-level="5" id="restore-a-backup-restored-files-owned-by-another-user">Restored files owned by another user<a class="headerlink" href="#restore-a-backup-restored-files-owned-by-another-user" title="Permanent link">&para;</a></h3>
+<p>When the restore runs as <code>mysql</code>, the restored files belong to <code>mysql</code>. The
+server starts without a change of ownership. If you took or restored a backup
+as <code>root</code>, <code>root</code> owns the files. The server runs as <code>mysql</code> and cannot read
+these files. As an administrator, change the ownership to <code>mysql</code> before you
+start the server:</p>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_9"><pre><span></span><code>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>mysql:mysql<span class="w"> </span>/var/lib/mysql
 </code></pre></div>
+<h3 aria-level="5" id="restore-a-backup-restore-under-selinux">Restore under SELinux<a class="headerlink" href="#restore-a-backup-restore-under-selinux" title="Permanent link">&para;</a></h3>
+<p>With <code>--copy-back</code>, <em>xtrabackup</em> creates the restored files inside the data
+directory. The files take the SELinux label of the data directory. You need no
+extra step. With <code>--move-back</code> on the same filesystem as the data directory,
+the files keep the label of the backup location. The server then fails to
+start with a <code>Permission denied</code> error in the server log. This failure occurs
+although the ownership is correct. Reset the label after a <code>--move-back</code>:</p>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_10"><pre><span></span><code>sudo<span class="w"> </span>restorecon<span class="w"> </span>-Rv<span class="w"> </span>/var/lib/mysql
+</code></pre></div>
+<p>If you restore into a data directory outside the default <code>/var/lib/mysql</code>,
+define its SELinux label first. See <a href="#work-with-selinux">Work with SELinux</a>.</p>
 <h2 aria-level="4" id="restore-a-backup-prepare-grastatedat-for-galera-cluster-optional">Prepare grastate.dat for Galera cluster (Optional)<a class="headerlink" href="#restore-a-backup-prepare-grastatedat-for-galera-cluster-optional" title="Permanent link">&para;</a></h2>
 <p>When restoring a backup of a Percona XtraDB Cluster, be sure the <code>grastate.dat</code> file is present and correctly populated before you start the node.
 The example demonstrates how to restore a backup on a single node and then bootstrap a new Percona XtraDB Cluster. Once the first node is up, additional nodes can join later via IST (Incremental State Transfer) or SST (State Snapshot Transfer).</p>
@@ -15473,11 +15690,11 @@ The example demonstrates how to restore a backup on a single node and then boots
 <ol>
 <li>
 <p>Extract the Galera state information from the backup metadata file located in the restored datadir (for example, <code>/var/lib/mysql</code>). The extracted information is represented in the <code>uuid:seqno</code> format.</p>
-<div class="language-bash highlight" id="restore-a-backup-__highlight_8"><pre><span></span><code>cat<span class="w"> </span>/var/lib/mysql/xtrabackup_galera_info
+<div class="language-bash highlight" id="restore-a-backup-__highlight_11"><pre><span></span><code>cat<span class="w"> </span>/var/lib/mysql/xtrabackup_galera_info
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="language-text highlight" id="restore-a-backup-__highlight_9"><pre><span></span><code>3f9d1c8e-4a12-11ee-bc3c-8c8590c4abcd:145672
+<div class="language-text highlight" id="restore-a-backup-__highlight_12"><pre><span></span><code>3f9d1c8e-4a12-11ee-bc3c-8c8590c4abcd:145672
 </code></pre></div>
 </details>
 </li>
@@ -15488,7 +15705,7 @@ The example demonstrates how to restore a backup on a single node and then boots
 <p>Set <code>safe_to_bootstrap</code> to <code>1</code> only on the node that will be used to bootstrap a new cluster. All other nodes must have <code>safe_to_bootstrap</code> set to <code>0</code>.</p>
 </div>
 <p>Bootstrap node (<code>safe_to_bootstrap: 1</code>):</p>
-<div class="language-bash highlight" id="restore-a-backup-__highlight_10"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/var/lib/mysql/grastate.dat<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_13"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/var/lib/mysql/grastate.dat<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
 <span class="s"># GALERA saved state</span>
 <span class="s">version: 2.1</span>
 <span class="s">uuid: 3f9d1c8e-4a12-11ee-bc3c-8c8590c4abcd</span>
@@ -15497,7 +15714,7 @@ The example demonstrates how to restore a backup on a single node and then boots
 <span class="s">EOF</span>
 </code></pre></div>
 <p>All other nodes (<code>safe_to_bootstrap: 0</code>):</p>
-<div class="language-bash highlight" id="restore-a-backup-__highlight_11"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/var/lib/mysql/grastate.dat<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<div class="language-bash highlight" id="restore-a-backup-__highlight_14"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/var/lib/mysql/grastate.dat<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
 <span class="s"># GALERA saved state</span>
 <span class="s">version: 2.1</span>
 <span class="s">uuid: 3f9d1c8e-4a12-11ee-bc3c-8c8590c4abcd</span>
@@ -15508,7 +15725,7 @@ The example demonstrates how to restore a backup on a single node and then boots
 </li>
 <li>
 <p>Ensure the file has the correct ownership:</p>
-<div class="language-shell highlight" id="restore-a-backup-__highlight_12"><pre><span></span><code>chown<span class="w"> </span>mysql:mysql<span class="w"> </span>/var/lib/mysql/grastate.dat
+<div class="language-shell highlight" id="restore-a-backup-__highlight_15"><pre><span></span><code>chown<span class="w"> </span>mysql:mysql<span class="w"> </span>/var/lib/mysql/grastate.dat
 </code></pre></div>
 </li>
 </ol>
@@ -16870,6 +17087,7 @@ we will do our very best to be helpful.</p></section><section class="print-page"
 <li>Release notes/</li>
 <li><a href="#release-notes-release-notes">Percona XtraBackup 9.7 release notes index</a></li>
 </ul></section></div><style>
+
 
 
 
