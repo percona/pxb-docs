@@ -27,6 +27,8 @@ The `--tables` and `--databases` options are not mutually exclusive. XtraBackup 
 
 * A database listed with tables, such as `databasename.tablename`, is limited to the tables that match `--tables` or the listed tables.
 
+The `--tables-exclude` and `--databases-exclude` options take precedence over these rules. XtraBackup skips a table that matches an exclude filter, even if the include rules select the table.
+
 To limit the backup to specific tables, use only `--tables`, or list each table in `--databases` as `databasename.tablename`.
 
 The following examples assume a database named `test` that contains tables named `t1` and `t2`. Run all the commands as root or use the sudo command.
